@@ -628,10 +628,10 @@ async function layarMasuk(langkah, pilih){
     $('#app').innerHTML = pitaDemo() +
       '<div class="layar"><button class="tautan" id="kembaliNama">‹ Bukan '+esc(pilih)+'</button>'+
       '<div class="judul" style="margin-top:10px"><div class="logo">'+IK.daun+'</div><h1>Halo, '+esc(pilih)+'</h1>'+
-      '<p>Masukkan PIN dari SPV. Cukup sekali, HP ini akan mengingatmu.</p></div>'+
+      '<p>Masukkan PIN-mu. Cukup sekali, HP ini akan mengingatmu.</p></div>'+
       '<div style="margin-top:22px"><input class="isian kodenya" id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" aria-label="PIN">'+
       '<button class="utama" id="masuk">Masuk</button></div>'+
-      '<div class="info">'+IK.info+'<span>Lupa PIN? Tanyakan ke SPV. PIN bisa dilihat dan diganti di Dashboard SPV, bagian Tim.</span></div>'+
+      '<div class="info">'+IK.info+'<span>Lupa PIN? Hubungi Pak Feri.</span></div>'+
       (DEMO? '<div class="info">'+IK.info+'<span>Mode contoh: PIN semua orang 1234.</span></div>':'')+'</div>';
     const kirim = async ()=>{
       const pin = $('#pin').value.trim(); if (pin.length < 4) return toast('PIN berisi 4 sampai 6 angka.');
@@ -666,7 +666,7 @@ async function layarMasuk(langkah, pilih){
     '<div class="cari" style="margin:16px 0 0"><span aria-hidden="true">'+IK.cari+'</span><input id="cariNama" type="search" placeholder="Cari nama" aria-label="Cari nama"></div>'+
     Object.keys(perKebun).map(k=>'<div class="kecil" style="margin-left:4px">'+esc(k)+'</div><div class="nama-grid">'+
       perKebun[k].map(n=>'<button data-nama="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>').join('') +
-    '<div class="info">'+IK.info+'<span>Namamu tidak ada? Berarti PIN-mu belum diatur. Minta SPV mengisinya. Hasil panen tetap bisa dicatatkan rekan lewat tombol Ganti orang.</span></div></div>';
+    '<div class="info">'+IK.info+'<span>Namamu tidak ada? Berarti PIN-mu belum diatur. Hubungi Pak Feri. Hasil panen tetap bisa dicatatkan rekan lewat tombol Ganti orang.</span></div></div>';
   $$('[data-nama]').forEach(b=>b.onclick=()=> layarMasuk('pin', b.dataset.nama));
   $('#cariNama').oninput = e=>{ const q = e.target.value.trim().toLowerCase();
     $$('.nama-grid [data-nama]').forEach(b=>{ b.style.display = !q || b.dataset.nama.toLowerCase().indexOf(q)>=0 ? '' : 'none'; }); };
@@ -1526,17 +1526,17 @@ async function muatTim(){
 }
 function renderTim(){
   const t = timData.tim.slice().sort((a,b)=>(b.aktif-a.aktif)||(!!b.email-!!a.email)||a.nama.localeCompare(b.nama));
-  const tanpaEmail = t.filter(o=>o.aktif && !o.pin).length;
+  const punya = o=> o.adaPin!==undefined ? o.adaPin : !!o.pin, tanpaEmail = t.filter(o=>o.aktif && !punya(o)).length;
   $('#app').innerHTML = kepalaSpv()+
     '<div class="progres"><b>'+t.filter(o=>o.aktif).length+' orang aktif'+(tanpaEmail?' · '+tanpaEmail+' belum punya PIN':'')+'</b>'+
-      '<div class="sub">Orang masuk dengan nama dan PIN. Yang belum punya PIN tetap bisa dicatatkan rekan lewat Ganti orang. Mengganti PIN atau menonaktifkan orang membuat HP-nya langsung keluar.</div></div>'+
+      '<div class="sub">Orang masuk dengan nama dan PIN. Yang belum punya PIN tetap bisa dicatatkan rekan lewat Ganti orang. PIN dan peran hanya diatur Pak Feri.</div></div>'+
     '<div class="kecil">Anggota tim</div><div class="grup">'+t.map(o=>'<button class="baris" data-baris="'+o.baris+'"><div class="isi">'+
       '<div class="n">'+esc(o.nama)+(o.spv?'<span class="lencana">'+esc(o.peran||'SPV')+'</span>':'')+(o.aktif?'':'<span class="lencana off">Nonaktif</span>')+'</div>'+
-      '<div class="s">'+(o.pin? 'PIN '+esc(o.pin) : '<span style="color:var(--merah)">Belum ada PIN, belum bisa masuk sendiri</span>')+' · '+esc(o.kebun||'–')+(o.email?' · '+esc(o.email):'')+'</div></div>'+IK.kanan+'</button>').join('')+'</div>'+
-    '<div class="info" style="margin:14px 24px 0">'+IK.info+'<span>Peran (SPV atau Manager) hanya bisa diatur pemilik file di DB_STAFF kolom Peran.</span></div>'+
+      '<div class="s">'+(punya(o)? 'Sudah punya PIN' : '<span style="color:var(--merah)">Belum ada PIN, belum bisa masuk sendiri</span>')+' · '+esc(o.kebun||'–')+(o.email?' · '+esc(o.email):'')+'</div></div>'+IK.kanan+'</button>').join('')+'</div>'+
+    '<div class="info" style="margin:14px 24px 0">'+IK.info+'<span>Orang baru yang didaftarkan di sini baru bisa masuk setelah Pak Feri mengisi PIN-nya.</span></div>'+
     '<div class="bawah"><div><button class="kapsul" id="tambahOrang">'+IK.plus()+'Daftarkan orang baru</button></div></div>';
   pasangSpv();
-  $$('[data-baris]').forEach(b=>b.onclick=()=> formOrang(timData.tim.find(o=>o.baris===Number(b.dataset.baris))));
+  $$('[data-baris]').forEach(b=>b.onclick=()=>{ const o = timData.tim.find(o=>o.baris===Number(b.dataset.baris)); o.tetap ? toast(o.nama+' hanya bisa diubah Pak Feri.') : formOrang(o); });
   $('#tambahOrang').onclick = ()=> formOrang(null);
 }
 function formOrang(o){
@@ -1545,23 +1545,21 @@ function formOrang(o){
   $('#lembar').innerHTML = '<div class="pegangan"></div>'+
     '<div class="nav"><button id="fBatal">Batal</button><b>'+(baru?'Orang baru':'Ubah data')+'</b><span style="min-width:56px"></span></div>'+
     '<div class="blok form">'+
-      '<label for="oNama">Nama</label><input id="oNama" value="'+esc(o?o.nama:'')+'" placeholder="Nama panggilan di kebun"'+(spv?' readonly':'')+'>'+
+      '<label for="oNama">Nama</label><input id="oNama" value="'+esc(o?o.nama:'')+'" placeholder="Nama panggilan di kebun"'+(baru?'':' readonly')+'>'+
       '<label for="oEmail">Email (boleh email kebun)</label><input id="oEmail" type="email" inputmode="email" autocapitalize="off" value="'+esc(o?o.email:'')+'" placeholder="nama@gmail.com">'+
-      '<label for="oPin">PIN masuk (4–6 angka)</label><input id="oPin" inputmode="numeric" maxlength="6" value="'+esc(o?o.pin:'')+'" placeholder="Contoh 4821">'+
       '<label for="oKebun">Kebun utama</label><select id="oKebun">'+timData.kebun.map(k=>'<option'+(o&&o.kebun===k?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select>'+
       (baru? '' : '<label for="oAktif">Status</label><select id="oAktif"><option value="1"'+(o.aktif?' selected':'')+'>Aktif</option><option value="0"'+(o.aktif?'':' selected')+'>Nonaktif (tidak bisa masuk)</option></select>')+
     '</div>'+
-    '<div class="info">'+IK.info+'<span>'+(baru?'Setelah disimpan, orang ini bisa masuk dengan nama dan PIN-nya. Email dipakai untuk mengelompokkan rekan satu akun.':'Kalau PIN diganti, HP yang masuk dengan PIN lama otomatis keluar. Satu email boleh dipakai bersama (misalnya email kebun).')+'</span></div>'+
+    '<div class="info">'+IK.info+'<span>'+(baru?'Setelah disimpan, namanya bisa dipilih lewat Ganti orang. Supaya bisa masuk sendiri, minta Pak Feri mengisi PIN-nya.':'Menonaktifkan orang membuat HP-nya keluar paling lambat beberapa menit kemudian.')+'</span></div>'+
     '<button class="utama" id="oSimpan">'+(baru?'Daftarkan':'Simpan perubahan')+'</button>';
   $('#tirai').style.display = 'block'; $('#tirai').onclick = tutupLembar;
   requestAnimationFrame(()=>$('#lembar').classList.add('buka'));
   $('#fBatal').onclick = tutupLembar;
   $('#oSimpan').onclick = async ()=>{
-    const p = {token:spvToken(), baris:o?o.baris:'', nama:$('#oNama').value.trim(), email:$('#oEmail').value.trim().toLowerCase(), pin:$('#oPin').value.trim(), kebun:$('#oKebun').value,
+    const p = {token:spvToken(), baris:o?o.baris:'', nama:$('#oNama').value.trim(), email:$('#oEmail').value.trim().toLowerCase(), kebun:$('#oKebun').value,
       aktif: baru ? true : $('#oAktif').value==='1'};
     if (!p.nama) return toast('Nama wajib diisi.');
     if (p.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) return toast('Format email belum benar.');
-    if (p.pin && !/^\d{4,6}$/.test(p.pin)) return toast('PIN harus 4 sampai 6 angka.');
     const b = $('#oSimpan'); b.disabled = true; b.textContent = 'Menyimpan…';
     try{ timData = await panggil('spvSimpanOrang', p); tutupLembar(); renderTim(); toast(p.nama+' tersimpan.'); }
     catch(e){ b.disabled = false; b.textContent = baru?'Daftarkan':'Simpan perubahan'; spvGagal(e); }
@@ -1580,7 +1578,7 @@ else if (window.NOVIO && sesi() && NOVIO.beda(pemilikPin())) layarMasuk(); else 
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='57258175bc',N='Panen Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='5a0327266c',N='Panen Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
