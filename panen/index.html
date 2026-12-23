@@ -54,7 +54,7 @@
       function kirim(u,fn,arg){return fetch(u,{method:'POST',credentials:'omit',cache:'no-store',body:JSON.stringify({fn:fn,arg:arg})}).then(function(r){return r.json()}).then(function(d){if(!d.ok)throw new Error(d.pesan);return d.hasil})}
       return kirim('https://script.google.com/macros/s/AKfycby_bXfl4SH5Gk114s5mDhtiL_jIjNon4b_IG8ozKyl172K7hrDyz1BWrXaTgmxnTPpR/exec','api',['tiketPanen',o.token,{}]).then(function(t){t=JSON.parse(t);if(!t.ok)throw new Error(t.pesan);return kirim('https://script.google.com/macros/s/AKfycbzfmhcG3rf7E_aRG1vW4I7Xr_9wPyP-5KDvKUO3MgYOLOwmE9SNbKGwYxRR6L6_1Pc/exec','masukTiket',[{tiket:t.data.tiket}])})},
     ke:function(id,nama){location.href='../'+LAIN+'/#buka='+encodeURIComponent(id)+'&nama='+encodeURIComponent(nama||'')},
-    ikon:{panen:'M12 21v-8M12 13c0-5 3-8 8-8 0 5-3 8-8 8zM12 16c0-4-2.500-6-7-6 0 4 2.500 6 7 6z',taksasi:'M4 20h16M7 16v-3M12 16V9M17 16V5',rekapPanen:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',spv:'M4 18a8 8 0 1 1 16 0M12 18l4-5','':'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+    ikon:{terima:'M3 13v7h18v-7M12 3v11M7.500 9.500L12 14l4.500-4.500',panen:'M12 21v-8M12 13c0-5 3-8 8-8 0 5-3 8-8 8zM12 16c0-4-2.500-6-7-6 0 4 2.500 6 7 6z',taksasi:'M4 20h16M7 16v-3M12 16V9M17 16V5',rekapPanen:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',spv:'M4 18a8 8 0 1 1 16 0M12 18l4-5','':'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
       kabar:'M3 10v4l11 4V6zM14 6l4-2v16l-4-2M6 15v5h3v-4',dingin:'M12 2v20M4 7l16 10M20 7L4 17M9 4l3 2 3-2M9 20l3-2 3 2',label:'M4 4h8l8 8-8 8-8-8zM8 8h.01',rekap:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',hari:'M3 11l9-8 9 8M5 10v10h14V10',pesan:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',pack:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',kom:'M4 5h16v11H9l-5 4z',ring:'M4 20V10M10 20V4M16 20v-7M22 20H2',lain:'M5 12h.01M12 12h.01M19 12h.01'}
   };
   if(INI!=='panen')return;
@@ -297,6 +297,10 @@
   .polos.lapor{color:var(--merah);font-weight:600}
   .baris .kdb{border:0;background:var(--isi);border-radius:14px;height:34px;padding:0 13px;font-size:14px;font-weight:600;color:var(--label);flex:none}
   .baris .s.m{color:var(--merah)}.baris .s.k{color:var(--bdg-teks);font-weight:600}
+  .krm{margin:14px 16px 0;background:var(--kartu);border-radius:22px;padding:16px 18px}.krm:empty{display:none}
+  .krm .t{font-size:17px;font-weight:700}.krm .utama{margin-top:12px}.krm .j{display:flex;align-items:center;gap:10px;padding-top:12px;margin-top:12px;border-top:1px solid var(--garis)}.krm .j:first-child{border:0;margin:0;padding:0}
+  .krm .j .isi{flex:1;min-width:0}.krm .j b{font-size:15px}.krm .j button{border:0;background:var(--isi);border-radius:14px;height:36px;padding:0 13px;font-size:14px;font-weight:600;color:var(--label);flex:none}
+  .pilihan .kotak{width:28px;height:28px;border-radius:9px;box-shadow:inset 0 0 0 2px #C7C7CC;flex:none;display:inline-flex;align-items:center;justify-content:center}.pilihan [aria-checked=true] .kotak{background:var(--hijau);box-shadow:none}.pilihan [aria-checked=false] .n{color:var(--label2)}
   .cs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.cs .c{font-size:13px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--isi);color:var(--label)}
   .cs .c.b{background:var(--bdg-muda);color:var(--bdg-teks)}.cs .c.h{background:#E4F0E8;color:#1B5A38}.cs .c.m{background:#FDECEB;color:#8E1F1B}
 </style>
@@ -434,6 +438,14 @@ function hiasTugas(d, aktif, hasilSejak) {
 }
 
 const demoNama = s => String(s||'').replace(/^demo:/,'');
+function demoKirim(fn, a){
+  const kb = contoh.penugasan[a.nama], L = contoh.kirim = contoh.kirim || [];
+  contoh.log.forEach((l,i)=>{ l.id = 'P-'+i; });
+  if (fn==='berangkat'){ const b = contoh.log.filter(l=>l.kebun===kb && !l.dikirim && a.ids.indexOf(l.id)>=0); b.forEach(l=>{ l.dikirim = 1; });
+    L.unshift({id:'JR-'+(L.length+1), kebun:kb, w:Date.now(), oleh:a.nama, tiba:0, barang:b.map(l=>({item:l.item,n:l.hasil,s:l.satuan})), log:b}); }
+  if (fn==='batalKirim'){ const k = L.find(x=>x.id===a.id); k.log.forEach(l=>{ delete l.dikirim; }); L.splice(L.indexOf(k),1); }
+  return {kebun:kb, aktif:perluKirim(kb), siap:contoh.log.filter(l=>l.kebun===kb && !l.dikirim).map(l=>({item:l.item,n:l.hasil,s:l.satuan,area:[l.area],ids:[l.id]})), kirim:L.filter(k=>k.kebun===kb)};
+}
 function demoPilihan(em, asal){
   const n = {}; contoh.staff.forEach(x=>{ if (x.email) n[x.email]=(n[x.email]||0)+1; });
   const thl = x=>/outsourc|thl/i.test((x.peran||'')+' '+x.nama);
@@ -452,7 +464,7 @@ function dataTersimpan(){
 }
 function panggil(fn, arg){
   return new Promise((ok0, gagal)=>{
-    const ok = r=>{ if (FN_DATA.indexOf(fn)>=0) ingatData(r); ok0(r); };
+    const ok = r=>{ if (FN_DATA.indexOf(fn)>=0) ingatData(r); if (fn==='simpanPanen') kirimJam = 0; ok0(r); };
     if (DEMO){
       // Mode contoh: tanda sesi berisi nama, supaya penanganan di bawah tetap memakai nama.
       if (typeof arg==='string' && /^demo:/.test(arg)) arg = demoNama(arg);
@@ -487,6 +499,7 @@ function panggil(fn, arg){
             if (arg.jenis==='Tidak ada') contoh.klaim = contoh.klaim.filter(k=>!(k.nama===arg.nama && k.item===arg.item));
             ok(demoInit(arg.nama));
           }
+          else if (fn==='getKirim' || fn==='berangkat' || fn==='batalKirim') ok(demoKirim(fn, arg));
           else if (fn==='getTaksasi') ok(demoTaksasi(arg));
           else if (fn==='getInfoKebun') ok(demoInfoKebun());
           else if (fn==='kirimKode'){
@@ -858,6 +871,7 @@ function render(){
       '<div class="t2">'+esc(pesan)+'</div><div class="tags">'+
       '<span class="tag b">Bandung '+nB+'</span><span class="tag j">Jakarta '+nJ+'</span></div></div></div>'+
     seg(sisaTk)+
+    '<div class="krm" id="kotakKirim">'+isiKirim()+'</div>'+
     '<div class="bagian"><h2>Kirim hari ini</h2><span class="tag b">Bandung</span></div>'+
     (bdg.length? bdg.filter(bukaB).map(kartu).join('') + (bdg.some(t=>!bukaB(t)) ? '<div class="grup">'+bdg.filter(t=>!bukaB(t)).map(baris).join('')+'</div>' : '') : '<div class="kosong">Kebutuhan Bandung sudah terpenuhi semua.</div>')+
     '<div class="bagian"><h2>Tinggal Jakarta</h2><span class="tag j">Jakarta</span></div>'+
@@ -874,7 +888,7 @@ function render(){
       '<button id="perbaruiData">Perbarui data sekarang</button><br><button id="gantiNama">Keluar dari HP ini</button></div>'+
     '<div class="bawah"><div><button class="kapsul" id="lain">'+IK.plus()+'Panen di luar daftar</button></div></div>';
 
-  pasangUmum();
+  pasangUmum(); pasangKirim(); muatKirim();
   $('#lain').onclick = ()=> bukaLembar(null);
   $$('[data-buka]').forEach(b=>b.onclick=()=>{ terbuka[b.dataset.buka]=true; render(); });
   $$('[data-tutup]').forEach(b=>b.onclick=()=>{ delete terbuka[b.dataset.tutup]; render(); });
@@ -909,6 +923,55 @@ function render(){
   detik = setInterval(()=>$$('[data-timer]').forEach(el=>{
     el.textContent = 'Sedang dipanen · ' + menitDari(Number(el.dataset.timer)) + ' menit';
   }), 15000);
+}
+/* ===== Pengiriman kebun ke Panyairan (Joro dan Cipada) =====
+   Hasil panen otomatis masuk daftar siap kirim. Tim kebun cukup menekan Berangkat, jamnya diisi server. */
+let kirim = null, kirimJam = 0, kirimJalan = false;
+function perluKirim(k){ return /^(Joro|Cipada)/.test(k||''); }
+function jamTeks(ms){ return new Date(ms).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace(':','.'); }
+function lamaTeks(m){ return m<60 ? m+' menit' : Math.floor(m/60)+' jam'+(m%60?' '+m%60+' menit':''); }
+function isiKirim(){
+  if (!kirim || !data || kirim.kebun!==data.kebun || !kirim.aktif) return '';
+  const n = kirim.siap.length;
+  return (n? '<div class="t">'+n+' barang siap dikirim</div><div class="sub">'+esc(kirim.siap.slice(0,4).map(b=>b.item).join(', '))+(n>4?', dan '+(n-4)+' lainnya':'')+'</div><button class="utama" id="krBuka">Kirim ke Panyairan</button>' : '')+
+    kirim.kirim.map(k=>'<div class="j"><div class="isi"><b>'+(k.tiba ? 'Tiba '+jamTeks(k.tiba) : 'Di jalan ke Panyairan')+'</b><div class="s" style="font-size:13px;color:var(--label2)">'+
+      k.barang.length+' barang, berangkat '+jamTeks(k.w)+(k.tiba && k.menit!=null ? ', perjalanan '+lamaTeks(k.menit) : '')+'</div></div>'+(k.tiba ? '<span class="cek">'+IK.cek(14)+'</span>' : '<button data-krbatal="'+esc(k.id)+'">Batalkan</button>')+'</div>').join('');
+}
+function gambarKirim(){ const e = $('#kotakKirim'); if (e){ e.innerHTML = isiKirim(); pasangKirim(); } }
+function pasangKirim(){
+  if ($('#krBuka')) $('#krBuka').onclick = bukaKirim;
+  $$('[data-krbatal]').forEach(b=>b.onclick = async ()=>{
+    if (!b.dataset.yakin){ b.dataset.yakin = '1'; b.textContent = 'Tap lagi'; return; }
+    b.disabled = true;
+    try{ kirim = await panggil('batalKirim', {sesi:sesi(), id:b.dataset.krbatal}); toast('Pengiriman dibatalkan. Barangnya kembali ke siap kirim.'); }
+    catch(e){ toast(pesan(e)); kirimJam = 0; muatKirim(); }
+    gambarKirim();
+  });
+}
+async function muatKirim(){
+  if (kirimJalan || !data || !perluKirim(data.kebun) || !(DEMO || google.script.run.getKirim)) return;
+  if (kirim && kirim.kebun===data.kebun && Date.now()-kirimJam<6e4) return;
+  kirimJalan = true; kirimJam = Date.now();
+  try{ kirim = await panggil('getKirim', {sesi:sesi()}); if (tab==='panen' && !$('#lembar').classList.contains('buka')) gambarKirim(); }catch(e){}
+  kirimJalan = false;
+}
+setInterval(()=>{ if (!document.hidden && tab==='panen' && !$('#lembar').classList.contains('buka')) muatKirim(); }, 6e4);
+function bukaKirim(){
+  const ikut = kirim.siap.map(b=>!b.kemarin);
+  $('#lembar').innerHTML = '<div class="pegangan"></div><div class="nav"><button id="krTutup">Batal</button><b>Kirim ke Panyairan</b><span style="min-width:56px"></span></div>'+
+    '<div class="sub" style="margin:14px 4px 10px">Hilangkan centang barang yang belum ikut.</div><div class="grup pilihan" style="margin:0">'+
+    kirim.siap.map((b,i)=>'<button class="baris" role="checkbox" data-kr="'+i+'"><span class="kotak">'+IK.cek(16)+'</span><span class="isi"><span class="n" style="display:block">'+esc(b.item)+'</span>'+(b.kemarin?'<span class="s" style="display:block">Panen kemarin</span>':'')+'</span><span class="kanan"><b>'+fmt(b.n)+'</b><small>'+esc(satuanKecil(b.s))+'</small></span></button>').join('')+
+    '</div><button class="utama" id="krJalan" style="height:54px;border-radius:16px"></button>';
+  const atur = ()=>{ $$('[data-kr]').forEach(b=>{ b.setAttribute('aria-checked', !!ikut[b.dataset.kr]); b.querySelector('.kotak svg').style.visibility = ikut[b.dataset.kr] ? '' : 'hidden'; });
+    const n = ikut.filter(Boolean).length; $('#krJalan').disabled = !n; $('#krJalan').textContent = n ? 'Berangkat sekarang ('+n+' barang)' : 'Pilih barangnya dulu'; };
+  $$('[data-kr]').forEach(b=>b.onclick = ()=>{ ikut[b.dataset.kr] = !ikut[b.dataset.kr]; atur(); }); atur();
+  $('#krTutup').onclick = tutupLembar; $('#tirai').style.display = 'block'; $('#tirai').onclick = tutupLembar;
+  $('#krJalan').onclick = async ()=>{
+    const b = $('#krJalan'); b.disabled = true; b.textContent = 'Mencatat jam berangkat…';
+    try{ kirim = await panggil('berangkat', {sesi:sesi(), ids:[].concat(...kirim.siap.filter((x,i)=>ikut[i]).map(x=>x.ids))}); kirimJam = Date.now(); tutupLembar(); gambarKirim(); toast('Berangkat. Packing sudah bisa melihat kiriman ini.'); }
+    catch(e){ toast('Belum tercatat: '+pesan(e)); atur(); }
+  };
+  requestAnimationFrame(()=>$('#lembar').classList.add('buka'));
 }
 function menitDari(ms){ return Math.max(0, Math.round((Date.now()-ms)/60000)); }
 // Gambar ulang layar panen setelah jawaban server, kecuali lembar catat sedang terbuka.
@@ -1578,7 +1641,7 @@ else if (window.NOVIO && sesi() && NOVIO.beda(pemilikPin())) layarMasuk(); else 
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='5a0327266c',N='Panen Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='567efbabfa',N='Panen Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
