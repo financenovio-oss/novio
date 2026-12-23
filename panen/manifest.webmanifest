@@ -3,7 +3,7 @@
  "short_name": "Panen",
  "id": "novio-panen",
  "start_url": "./",
- "scope": "./",
+ "scope": "../",
  "display": "standalone",
  "orientation": "any",
  "lang": "id",
