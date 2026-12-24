@@ -45,7 +45,7 @@
   function masuk(n,v){return pusat('masuk',{nama:n,pin:v}).then(function(h){
     ['pesanan_token','pesanan_master','pesanan_salinan','pengajuan_token','panen_sesi','panen_super','panen_nama','panen_spv','panen_dataTerakhir'].concat(baca('panen_namaTerakhir')!==h.nama?['panen_jalan']:[]).forEach(function(x){tulis(x,null)});
     if(h.pesanan)tulis('pesanan_token',h.pesanan);if(h.pengajuan)tulis('pengajuan_token',h.pengajuan);if(h.panen){tulis('panen_sesi',h.panen.sesi);tulis('panen_namaTerakhir',h.panen.nama);if(h.super)tulis('panen_super',{exp:h.panen.habis})}
-    tulis('novio_saya',{nama:h.nama,menu:h.menu,super:h.super,token:h.token,akses:{pesanan:!!h.pesanan,panen:!!h.panen,pengajuan:!!h.pengajuan}});pergi(h[tuju]?tuju:'beranda')})}
+    tulis('novio_saya',{nama:h.nama,menu:h.menu,super:h.super,posisi:h.posisi,token:h.token,akses:{pesanan:!!h.pesanan,panen:!!h.panen,pengajuan:!!h.pengajuan}});pergi(h[tuju]?tuju:'beranda')})}
   M.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.n)pin(b.dataset.n);else if(b.dataset.super)pin('');else if(b.dataset.lagi)ambil()};
   function ambil(){if(!D&&!ganti)daftar();pusat('daftar').then(function(r){var beda=JSON.stringify(r)!==JSON.stringify(D);D=r;tulis('novio_daftar',r);if(beda&&layar==='daftar'&&!((document.getElementById('c')||{}).value))daftar();sasar()}).catch(function(e){if(!D&&layar!=='ganti')M.innerHTML=K+'<h1>Belum tersambung</h1><p>'+esc(e.message)+'</p><button class="u" data-lagi="1">Coba lagi</button>'})}
   function sasar(){if(!nama||layar!=='daftar'||!D)return;var n=nama;nama='';if(D.some(function(x){return x[1].indexOf(n)>=0}))pin(n)}
@@ -55,7 +55,7 @@
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='e5485ce98d',N='Novio Latihan',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='e11f6ee217',N='Novio Latihan',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
