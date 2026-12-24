@@ -1,5 +1,5 @@
 // Selalu mengambil tampilan terbaru dulu. Kalau sinyal hilang, pakai yang tersimpan. Data pesanan dan panen tidak pernah disimpan di sini.
-const K='novio-panen-af90dbd7a1';
+const K='novio-panen-49ebcfa75c';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(K).then(c=>c.addAll(['./','ikon-192.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(a=>Promise.all(a.filter(k=>k.startsWith('novio-panen-')&&k!==K).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

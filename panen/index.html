@@ -46,6 +46,7 @@
     catat:function(nama,menu){var v={nama:nama,menu:menu};if(JSON.stringify(baca('novio_menu_'+INI))!==JSON.stringify(v))tulis('novio_menu_'+INI,v);if(baca('novio_terakhir')!==INI)tulis('novio_terakhir',INI);cekAkses(nama)},
     /* Masuk dan keluar selalu lewat pintu depan, berlaku untuk kedua aplikasi sekaligus. */
     masuk:function(p){if(p)try{sessionStorage.setItem('novio_pesan',p)}catch(e){}location.replace('../#ulang=1&app='+INI+'&buka='+encodeURIComponent(awal)+'&nama='+encodeURIComponent(tamu))},
+    gantiPin:function(n){location.href='../#ganti=1&app='+INI+'&nama='+encodeURIComponent(n)},
     keluar:function(p,sengaja){var s=baca('panen_sesi');
       if(s)try{fetch(INI==='panen'?'https://script.google.com/macros/s/AKfycbzfmhcG3rf7E_aRG1vW4I7Xr_9wPyP-5KDvKUO3MgYOLOwmE9SNbKGwYxRR6L6_1Pc/exec':'https://script.google.com/macros/s/AKfycby_bXfl4SH5Gk114s5mDhtiL_jIjNon4b_IG8ozKyl172K7hrDyz1BWrXaTgmxnTPpR/exec',{method:'POST',credentials:'omit',keepalive:true,body:JSON.stringify({fn:'keluar',arg:[{sesi:s}]})}).catch(function(){})}catch(e){}
       ['pesanan_token','pesanan_master','pesanan_salinan','panen_sesi','panen_super','panen_spv','panen_nama','panen_dataTerakhir','novio_menu_pesanan','novio_menu_panen','novio_akses'].concat(sengaja?['panen_jalan']:[]).forEach(function(k){tulis(k,null)});tamu='';N.masuk(p)},
@@ -848,12 +849,14 @@ function pasangUmum(){
   if (g) g.onclick = e=>{
     const b = e.currentTarget;
     if (b.dataset.yakin){
+      if (window.NOVIO) return NOVIO.keluar('', 1);
       panggil('keluar', {sesi:sesi()}).catch(()=>{});
       ['sesi','super','spv','jalan','nama','dataTerakhir'].forEach(k=>simpan.hapus(k)); jalan = {}; data = null; dataTk = null; dataRekap = null; layarMasuk(); return;
     }
     b.dataset.yakin = '1'; b.textContent = 'Keluar dari HP ini? Tap sekali lagi';
     setTimeout(()=>{ if (!b.isConnected || !data) return; delete b.dataset.yakin; b.textContent = 'Keluar dari HP ini'; }, 3000);
   };
+  const gp = $('#gantiPin'); if (gp) gp.onclick = ()=> NOVIO.gantiPin(pemilikPin());
   const go = $('#gantiOrang'); if (go) go.onclick = ()=> layarPilihNama();
   const pb = $('#perbaruiData'); if (pb) pb.onclick = ()=>{ tandaSegar(true); muat(true); };
   const ks = $('#keSpv'); if (ks) ks.onclick = ()=> bukaSpv();
@@ -897,7 +900,7 @@ function render(){
         (r.area?'<div class="s">'+esc(r.area)+'</div>':'')+'</div><div class="kanan"><b>'+fmt(r.hasil)+'</b><small>'+esc(satuanKecil(r.satuan))+'</small></div></div>').join('')+'</div>' : '')+
     '<div class="kaki">'+(data.spv?'<div><button class="spv-link" id="keSpv">'+IK.gembok+'Dashboard SPV</button></div>':'')+
       '<button id="gantiOrang">Bukan '+esc(data.nama)+'? Ganti orang</button><br>'+
-      '<button id="perbaruiData">Perbarui data sekarang</button><br><button id="gantiNama">Keluar dari HP ini</button></div>'+
+      '<button id="perbaruiData">Perbarui data sekarang</button><br>'+(window.NOVIO && !simpan.get('super') ? '<button id="gantiPin">Ganti PIN '+esc(pemilikPin())+'</button><br>' : '')+'<button id="gantiNama">Keluar dari HP ini</button></div>'+
     '<div class="bawah"><div><button class="kapsul" id="lain">'+IK.plus()+'Panen di luar daftar</button></div></div>';
 
   pasangUmum(); pasangKirim(); muatKirim();
@@ -1653,7 +1656,7 @@ else if (window.NOVIO && sesi() && NOVIO.beda(pemilikPin())) layarMasuk(); else 
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='af90dbd7a1',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='49ebcfa75c',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
