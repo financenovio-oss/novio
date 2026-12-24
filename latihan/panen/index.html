@@ -43,9 +43,11 @@
   function pusat(fn,p){var c=new AbortController(),t=setTimeout(function(){c.abort()},45000);return fetch(U+'?app=pusat',{method:'POST',credentials:'omit',cache:'no-store',signal:c.signal,body:JSON.stringify({fn:fn,arg:[p||{}]})}).then(function(r){return r.json()}).then(function(d){clearTimeout(t);return d},function(){clearTimeout(t);throw new Error('Sinyal terputus. Coba lagi sebentar.')}).then(function(d){if(!d.ok){if(d.pesan==='SESI_HABIS')N.keluar('PIN atau aksesmu berubah. Pilih nama lalu masuk lagi.');throw new Error(d.pesan)}return d.hasil})}
   var DAFTAR=[['beranda','Beranda','Novio'],['pesanan','Pesanan'],['panen','Panen'],['pengajuan','Pengajuan']];
   var N=window.NOVIO={
-    saya:saya,pusat:pusat,catat:function(){if(baca('novio_terakhir')!==INI)tulis('novio_terakhir',INI)},lupa:function(){},awal:function(){var a=awal;awal='';return a},minta:function(){return''},beda:function(){return false},sudah:function(){},
+    saya:saya,pusat:pusat,catat:function(){if(baca('novio_terakhir')!==INI)tulis('novio_terakhir',INI)},lupa:function(){},
+    /* menu yang dicentang di grupnya. Ini hanya tampilan: server memeriksa lagi setiap permintaan */
+    boleh:function(id){return!saya.menu||saya.menu==='*'||saya.menu.indexOf(id)>=0},awal:function(){var a=awal;awal='';return a},minta:function(){return''},beda:function(){return false},sudah:function(){},
     /* pintu ke aplikasi lain untuk orang ini */
-    menu:function(){var a=saya.akses||{},h=DAFTAR.filter(function(x){return x[0]!==INI&&(x[0]==='beranda'||a[x[0]])}).map(function(x){return[x[0]+'/',x[1],x[2]||'']});if(INI!=='beranda')h.push(['beranda/alur','Alur lengkap','']);if(saya.super&&INI!=='beranda')h.push(['beranda/akses','Akses & PIN','']);
+    menu:function(){var a=saya.akses||{},h=DAFTAR.filter(function(x){return x[0]!==INI&&(x[0]==='beranda'||a[x[0]])}).map(function(x){return[x[0]+'/',x[1],x[2]||'']});if(INI!=='beranda'&&N.boleh('pusat/alur'))h.push(['beranda/alur','Alur lengkap','']);if(saya.super&&INI!=='beranda')h.push(['beranda/grup','Grup',''],['beranda/user','User','']);
       var s=0;h.forEach(function(x){if(x[0]!=='beranda/'&&!s){s=1;x[2]='Menu lain'}});return h},
     /* Beranda selalu paling atas, sisanya di bawah menu aplikasi yang sedang dibuka */
     urut:function(n){return n.filter(function(x){return x[0]==='p:beranda/'}).concat(n.filter(function(x){return x[0]!=='p:beranda/'}))},
@@ -56,9 +58,20 @@
     keluar:function(p,sengaja){var s=baca('panen_sesi');if(s)try{fetch(U+'?app=panen',{method:'POST',credentials:'omit',keepalive:true,body:JSON.stringify({fn:'keluar',arg:[{sesi:s}]})}).catch(function(){})}catch(e){}
       ['pesanan_token','pesanan_master','pesanan_salinan','pengajuan_token','panen_sesi','panen_super','panen_spv','panen_nama','panen_dataTerakhir','novio_saya'].concat(sengaja?['panen_jalan']:[]).forEach(function(k){tulis(k,null)});if(sengaja)saya={};N.masuk(p)},
     bisaSuper:function(){return INI==='panen'&&!!saya.super},superMasuk:function(){return pusat('superPanen',{token:(baca('pesanan_token')||{}).token})},
-    ikon:{'beranda/':'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z','pesanan/':'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6','panen/':'M12 21v-8M12 13c0-5 3-8 8-8 0 5-3 8-8 8zM12 16c0-4-2.500-6-7-6 0 4 2.500 6 7 6z','pengajuan/':'M4 5h2l2 10h10l2-7H7M9 20h.01M17 20h.01','beranda/alur':'M6 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 8v6a4 4 0 0 0 4 4h6','beranda/akses':'M6 11h12v9H6zM8.500 11V7.500a3.500 3.500 0 0 1 7 0V11',
+    ikon:{'beranda/':'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z','pesanan/':'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6','panen/':'M12 21v-8M12 13c0-5 3-8 8-8 0 5-3 8-8 8zM12 16c0-4-2.500-6-7-6 0 4 2.500 6 7 6z','pengajuan/':'M4 5h2l2 10h10l2-7H7M9 20h.01M17 20h.01','beranda/alur':'M6 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 8v6a4 4 0 0 0 4 4h6','beranda/grup':'M4 5h10M4 12h10M4 19h10M17 5l1.500 1.500L21 4M17 12l1.500 1.500L21 11M17 19l1.500 1.500L21 18','beranda/user':'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 3.500-6 8-6s8 2 8 6',
       latihan:'M3 9l9-5 9 5-9 5zM7 11.500V16c3 2.500 7 2.500 10 0v-4.500',panen:'M12 21v-8M12 13c0-5 3-8 8-8 0 5-3 8-8 8zM12 16c0-4-2.500-6-7-6 0 4 2.500 6 7 6z',taksasi:'M4 20h16M7 16v-3M12 16V9M17 16V5',rekapPanen:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',spv:'M4 18a8 8 0 1 1 16 0M12 18l4-5',rekap:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',lain:'M5 12h.01M12 12h.01M19 12h.01'}
   };
+  /* Akses dibaca ulang saat halaman dibuka dan saat kembali ke aplikasi, jadi perubahan grup terasa tanpa masuk ulang. */
+  var cekT=0,pertama=1;
+  function segarkan(){if(!saya.token||document.hidden||Date.now()-cekT<60000)return;cekT=Date.now();var awal=pertama;pertama=0;var K={pesanan:'pesanan_token',panen:'panen_sesi',pengajuan:'pengajuan_token'};
+    pusat('saya',{token:saya.token,punya:Object.keys(K).filter(function(a){return!!baca(K[a])})}).then(function(h){
+      if(!h.sesi&&JSON.stringify([saya.menu,saya.akses])===JSON.stringify([h.menu,h.akses]))return;var s=h.sesi;
+      if(s){if(s.pesanan&&!baca(K.pesanan))tulis(K.pesanan,s.pesanan);if(s.pengajuan&&!baca(K.pengajuan))tulis(K.pengajuan,s.pengajuan);if(s.panen&&!baca(K.panen)){tulis(K.panen,s.panen.sesi);tulis('panen_namaTerakhir',s.panen.nama)}}
+      Object.keys(K).forEach(function(a){if(!h.akses[a])tulis(K[a],null)});saya.menu=h.menu;saya.akses=h.akses;tulis('novio_saya',saya);
+      if(INI!=='beranda'&&!h.akses[INI])return location.replace('../beranda/');
+      if(awal&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))return location.reload();
+      if(document.getElementById('nvBaru'))return;var d=document.createElement('button');d.id='nvBaru';d.textContent='Menumu baru diperbarui. Tekan untuk memuat ulang.';d.style.cssText='position:fixed;left:12px;right:12px;top:30px;z-index:97;min-height:48px;border:0;border-radius:14px;background:#1C1C1E;color:#fff;font:600 15px -apple-system,Inter,system-ui,sans-serif;padding:10px 16px;cursor:pointer';d.onclick=function(){location.reload()};document.body.appendChild(d)}).catch(function(){})}
+  document.addEventListener('visibilitychange',segarkan);addEventListener('DOMContentLoaded',segarkan);
   if(INI!=='panen')return;
   /* Aplikasi Panen aslinya tanpa bilah menu. Untuk orang yang punya dua akses, bilahnya ditambahkan di sini. */
   var st=document.createElement('style');st.textContent='#nvNav{display:none}body.nv #nvNav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#fff;border-top:1px solid #E5E5EA;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}#nvNav button,#nvLbr button{border:0;background:none;font:600 11.5px/1.2 -apple-system,Inter,system-ui,sans-serif;color:#5F6066;cursor:pointer}#nvNav button{flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px}#nvNav .on{color:#247248}#nvNav svg,#nvLbr svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}#nvNav .m,#nvNav .g{display:none}body.nv .bawah{bottom:calc(65px + env(safe-area-inset-bottom));padding-bottom:12px}body.nv .wrap{padding-bottom:190px}'+
@@ -75,7 +88,7 @@
   function segar(){
     if(!N.app)return;var d=N.app.data(),saya=N.app.nama(),masuk=!!baca('panen_sesi')&&!!d&&!!d.nama;
     if(masuk){N.catat();if(awal&&d.tugas){var a=N.awal();if(a!=='panen')N.app.buka(a)}}
-    var b=masuk?N.menu():[],a=masuk?menuPanen(d):[['panen','Panen','Kebun – Panen']],t=N.app.tab(),akt=t==='taksasi'?'taksasi':t==='rekap'?'rekapPanen':t==='spv'?'spv':'panen',k=JSON.stringify([a,b,akt]);
+    var b=masuk?N.menu():[],a=masuk?menuPanen(d).filter(function(x){return N.boleh('panen/'+x[0])}):[['panen','Panen','Kebun – Panen']],t=N.app.tab(),akt=t==='taksasi'?'taksasi':t==='rekap'?'rekapPanen':t==='spv'?'spv':'panen',k=JSON.stringify([a,b,akt]);
     document.body.classList.toggle('nv',b.length>0);if(k===terakhir)return;terakhir=k;if(!b.length)return;
     if(!nav){nav=document.createElement('nav');nav.id='nvNav';nav.setAttribute('aria-label','Menu');document.body.appendChild(nav);nav.onclick=function(e){var x=e.target.closest('button');if(!x)return;if(x.dataset.l)lembar(nav.a,nav.b);else tekan(x.dataset.i,x.dataset.s)}}
     nav.a=a;nav.b=b;var ut=b.map(function(x){return x[0]}).slice(0,3);
@@ -825,9 +838,17 @@ function kepala(){
   return pitaDemo() + '<div class="kepala"><div><div class="tgl">'+esc(tanggal())+'</div><h1>'+(tab==='taksasi'?'Taksasi':tab==='rekap'?'Rekap':'Halo, '+esc(data.nama))+'</h1></div>'+
     '<button class="pil" id="gantiKebun" aria-label="Ganti kebun, sekarang '+esc(data.kebun)+'">'+IK.pin+esc(data.kebun)+IK.turun+'</button></div>';
 }
+// Menu mengikuti grup orangnya (NOVIO.boleh). Tanpa pengaturan grup, semua terbuka seperti biasa.
+const bolehMenu = id => !(window.NOVIO && NOVIO.boleh) || NOVIO.boleh('panen/'+id);
+let sudahAlih = false;
+function tanpaPanen(){
+  const u = ['taksasi','rekapPanen','spv'].find(i=>bolehMenu(i) && (i!=='spv' || data.spv));
+  if (u && !sudahAlih){ sudahAlih = true; return u==='taksasi' ? muatTaksasi() : u==='rekapPanen' ? muatRekap() : bukaSpv(); }
+  $('#app').innerHTML = kepala()+seg(0)+'<div class="muat">Pilih menu yang mau dibuka.</div>'; pasangUmum();
+}
 function seg(sisaTk){
   const b = (id, teks) => '<button role="tab" data-tab="'+id+'" class="'+(tab===id?'aktif':'')+'" aria-selected="'+(tab===id)+'">'+teks+'</button>';
-  return '<div class="seg" role="tablist">'+b('panen','Panen')+b('taksasi','Taksasi'+(sisaTk?' <span class="badge">'+sisaTk+'</span>':''))+b('rekap','Rekap')+'</div>';
+  return '<div class="seg" role="tablist">'+(bolehMenu('panen')?b('panen','Panen'):'')+(bolehMenu('taksasi')?b('taksasi','Taksasi'+(sisaTk?' <span class="badge">'+sisaTk+'</span>':'')):'')+(bolehMenu('rekapPanen')?b('rekap','Rekap'):'')+'</div>';
 }
 function pasangUmum(){
   $('#gantiKebun').onclick = ()=> layarKebun();
@@ -856,6 +877,7 @@ function pasangUmum(){
 /* ===== Layar utama: tugas hari ini ===== */
 function render(){
   tab = 'panen';
+  if (!bolehMenu('panen')) return tanpaPanen();
   const semua = data.tugas.map(siapkan);
   const dilapor = semua.filter(t=>t.status==='Selesai' && t.kendala);
   const aktif = semua.filter(t=>t.status!=='Selesai'), alihan = aktif.filter(t=>t.alihan && !t.dikunci);
@@ -889,7 +911,7 @@ function render(){
     (data.selesaiSaya.length? '<div class="kecil">Catatan panen saya hari ini</div><div class="grup riwayat">'+
       data.selesaiSaya.slice().reverse().map(r=>'<div class="baris"><div class="isi"><div class="n">'+esc(r.item)+'</div>'+
         (r.area?'<div class="s">'+esc(r.area)+'</div>':'')+'</div><div class="kanan"><b>'+fmt(r.hasil)+'</b><small>'+esc(satuanKecil(r.satuan))+'</small></div></div>').join('')+'</div>' : '')+
-    '<div class="kaki">'+(data.spv?'<div><button class="spv-link" id="keSpv">'+IK.gembok+'Dashboard SPV</button></div>':'')+
+    '<div class="kaki">'+(data.spv && bolehMenu('spv')?'<div><button class="spv-link" id="keSpv">'+IK.gembok+'Dashboard SPV</button></div>':'')+
       '<button id="gantiOrang">Bukan '+esc(data.nama)+'? Ganti orang</button><br>'+
       '<button id="perbaruiData">Perbarui data sekarang</button><br>'+(window.NOVIO && !simpan.get('super') ? '<button id="gantiPin">Ganti PIN '+esc(pemilikPin())+'</button><br>' : '')+'<button id="gantiNama">Keluar dari HP ini</button></div>'+
     '<div class="bawah"><div><button class="kapsul" id="lain">'+IK.plus()+'Panen di luar daftar</button></div></div>';
@@ -1493,7 +1515,7 @@ function kepalaSpv(){
   const b = (id, teks) => '<button role="tab" data-stab="'+id+'" class="'+(spvTab===id?'aktif':'')+'" aria-selected="'+(spvTab===id)+'">'+teks+'</button>';
   return pitaDemo()+'<div class="kepala"><div><div class="tgl">Dashboard SPV'+(spvData?' · '+esc(spvData.jam):'')+'</div><h1>'+judul+'</h1></div>'+
     '<button class="pil" id="keluarSpv">‹ Aplikasi</button></div>'+
-    '<div class="seg" role="tablist">'+b('ringkas','Ringkasan')+b('orang','Orang')+b('taksasi','Taksasi')+b('tim','Tim')+'</div>';
+    '<div class="seg" role="tablist">'+b('ringkas','Ringkasan')+b('orang','Orang')+b('taksasi','Taksasi')+(bolehMenu('tim')?b('tim','Tim'):'')+'</div>';
 }
 function pasangSpv(){
   $('#keluarSpv').onclick = ()=>{ window.scrollTo(0,0); render(); };
@@ -1647,7 +1669,7 @@ else if (window.NOVIO && sesi() && NOVIO.beda(pemilikPin())) layarMasuk(); else 
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='7f1b9cfe2f',N='Novio Latihan',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='f36f1bd6e9',N='Novio Latihan',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
