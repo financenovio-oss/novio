@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Novio Latihan</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#F28C00"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Novio Latihan">
+<script>
+/* Ruang latihan memakai alamat induk yang sama dengan aplikasi asli, jadi simpanan di perangkat diberi awalan sendiri.
+   Tanpa ini, masuk ke latihan bisa mengganti sesi aplikasi yang dipakai di lapangan. */
+(function(){
+  function bungkus(asli){var A='latihan_';return{getItem:function(k){return asli.getItem(A+k)},setItem:function(k,v){asli.setItem(A+k,v)},removeItem:function(k){asli.removeItem(A+k)}}}
+  ['localStorage','sessionStorage'].forEach(function(n){var a;try{a=window[n]}catch(e){return}var b=bungkus(a);Object.defineProperty(window,n,{configurable:true,get:function(){return b}})});
+  window.LATIHAN=true;
+  addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='#ltBingkai{position:fixed;inset:0;z-index:98;pointer-events:none;border:4px solid #F28C00}#ltBingkai b{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#F28C00;color:#2B1700;font:700 12px/1 -apple-system,Inter,system-ui,sans-serif;padding:3px 12px 5px;border-radius:0 0 10px 10px;white-space:nowrap}@media print{#ltBingkai{display:none}}';document.head.appendChild(s);
+    var d=document.createElement('div');d.id='ltBingkai';d.innerHTML='<b>Latihan · data contoh</b>';document.body.appendChild(d)});
+})();
+</script>
+<style>*{box-sizing:border-box}body{margin:0;background:#F2F2F7;color:#1C1C1E;font:17px/1.45 -apple-system,Inter,system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 20px 60px}.logo{width:64px;height:64px;border-radius:16px;display:block}h1{font-size:28px;line-height:1.2;margin:16px 0 6px}p{margin:0 0 18px;color:#5F6066}h2{font-size:14px;color:#5F6066;margin:22px 4px 8px}button,input{font:inherit;color:inherit}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}.g button{display:flex;align-items:center;gap:10px;min-height:52px;border:0;border-radius:14px;background:#fff;padding:8px 12px;font-weight:600;text-align:left;cursor:pointer}.g i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;font-style:normal;color:#fff}input{width:100%;min-height:52px;border:1px solid #D1D1D6;border-radius:14px;background:#fff;padding:0 16px}#pin,#p1,#p2{font-size:24px;letter-spacing:.2em}.u{width:100%;min-height:54px;border:0;border-radius:14px;background:#247248;color:#fff;font-weight:700;margin-top:12px;cursor:pointer}.u:disabled{opacity:.6}.t{border:0;background:none;color:#247248;font-weight:600;padding:10px 0;min-height:44px;cursor:pointer}.k{max-width:420px}.k label{display:block;margin:14px 4px 6px;font-weight:600}.e{color:#B3261E;margin:12px 0 0;min-height:1.4em}.info{background:#FFF0D9;color:#4A2B00;border-radius:14px;padding:12px 16px;margin:0 0 16px}.s{display:block;margin:28px auto 0;width:52px;height:52px;border:0;background:none;color:#8E8E93;cursor:pointer}:focus-visible{outline:3px solid #F28C00;outline-offset:2px}[hidden]{display:none!important}</style></head>
+<body><main id="m"></main>
+<script>
+(function(){
+  var U='https://script.google.com/macros/s/AKfycbzihuHgItX3kMgRQ3zhy-_fc7UzJB9ld_GgbIXHbAUIKg8OAOvY6N_ckUoDILnRPeWn/exec',M=document.getElementById('m');
+  function baca(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+  function tulis(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+  function pusat(fn,p){var c=new AbortController(),t=setTimeout(function(){c.abort()},60000);return fetch(U+'?app=pusat',{method:'POST',credentials:'omit',cache:'no-store',signal:c.signal,body:JSON.stringify({fn:fn,arg:[p||{}]})}).then(function(r){return r.json()}).then(function(d){clearTimeout(t);return d},function(){clearTimeout(t);throw new Error('Sinyal terputus. Coba lagi sebentar.')}).then(function(d){if(!d.ok)throw new Error(d.pesan);return d.hasil})}
+  var P=new URLSearchParams(location.hash.slice(1)),tuju=P.get('app')||'',buka=P.get('buka')||'',nama=P.get('nama')||'',ulang=P.get('ulang'),ganti=P.get('ganti'),info='',saya=baca('novio_saya');
+  try{info=sessionStorage.getItem('novio_pesan')||'';sessionStorage.removeItem('novio_pesan')}catch(e){}
+  if(location.hash)history.replaceState(null,'',location.pathname);
+  function pergi(app){location.replace((app||'beranda')+'/'+(buka&&app===tuju?'#buka='+encodeURIComponent(buka):''))}
+  if(!ulang&&!ganti&&saya&&saya.token){pergi('beranda');return}
+  var D=baca('novio_daftar'),layar='',K='<img class="logo" src="ikon-192.png" alt="Novio Latihan">';
+  function ini(n){var a=n.replace(/[^A-Za-z ]/g,'').trim().split(/\s+/),h=7,w=['#247248','#843C0B','#28373A','#1F5F8B','#7A3E8E','#A33B52','#4B6B1B','#8A5A00'];for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return'<i aria-hidden="true" style="background:'+w[h%w.length]+'">'+esc(a[1]?a[0].charAt(0)+a[1].charAt(0):a[0].slice(0,2))+'</i>'}
+  function daftar(){layar='daftar';if(!D){M.innerHTML=K+'<h1>Novio Latihan</h1><p>Menyiapkan ruang latihan…</p>';return}
+    M.innerHTML=K+'<h1>Siapa yang berlatih?</h1><p>'+(info?esc(info):'Pilih namamu, atau coba jadi orang lain untuk melihat pekerjaannya.')+'</p><div class="info"><b>PIN awal semua orang: 1234.</b> Semua data di sini contoh. Aman dicoba, tidak ada yang masuk ke aplikasi asli.</div><input id="c" type="search" placeholder="Cari nama" aria-label="Cari nama" autocomplete="off">'+D.map(function(x){return'<section><h2>'+esc(x[0])+'</h2><div class="g">'+x[1].map(function(y){return'<button data-n="'+esc(y)+'">'+ini(y)+esc(y)+'</button>'}).join('')+'</div></section>'}).join('')+
+      '<button class="s" data-super="1" aria-label="Masuk superadmin"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.500 11V7.500a3.500 3.500 0 0 1 7 0V11"/></svg></button>';
+    document.getElementById('c').oninput=function(e){var q=e.target.value.trim().toLowerCase();M.querySelectorAll('section').forEach(function(s){var n=0;s.querySelectorAll('button').forEach(function(b){b.hidden=!!q&&b.dataset.n.toLowerCase().indexOf(q)<0;if(!b.hidden)n++});s.hidden=!n})}}
+  function pin(n){layar='pin';var sup=!n;
+    M.innerHTML=K+'<div class="k"><button class="t" id="b">‹ Kembali</button><h1>'+(sup?'Superadmin':'Halo, '+esc(n))+'</h1><form id="f"><label for="pin">'+(sup?'Kode':'PIN')+'</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"><button class="u">Masuk</button><div class="e" aria-live="polite"></div></form>'+(sup?'':'<p style="margin:6px 0 0">Belum pernah diganti? PIN-nya 1234.</p><button class="t" id="gp">Ganti PIN</button>')+'</div>';
+    if(!sup)document.getElementById('gp').onclick=function(){gantiPin(n)};
+    var i=document.getElementById('pin'),b=M.querySelector('.u'),e=M.querySelector('.e');i.focus();i.oninput=function(){e.textContent=''};document.getElementById('b').onclick=daftar;
+    document.getElementById('f').onsubmit=function(ev){ev.preventDefault();var v=i.value.trim();if(!v){e.textContent='Isi dulu.';return}b.disabled=true;b.textContent='Memeriksa…';masuk(n,v).catch(function(x){b.disabled=false;b.textContent='Masuk';i.value='';i.focus();e.textContent=x.message})}}
+  function gantiPin(n){layar='ganti';var i='type="password" inputmode="numeric" autocomplete="off" maxlength="';
+    M.innerHTML=K+'<div class="k"><button class="t" id="b">‹ Kembali</button><h1>Ganti PIN</h1><p>'+esc(n)+'. Hanya berlaku di ruang latihan.</p><form id="f"><label for="pin">PIN lama</label><input id="pin" '+i+'12"><label for="p1">PIN baru, 6 angka</label><input id="p1" '+i+'6"><label for="p2">Ulangi PIN baru</label><input id="p2" '+i+'6"><button class="u">Simpan PIN baru</button><div class="e" aria-live="polite"></div></form></div>';
+    var A=['pin','p1','p2'].map(function(x){return document.getElementById(x)}),b=M.querySelector('.u'),e=M.querySelector('.e');A[0].focus();document.getElementById('b').onclick=function(){if(ganti)pergi(tuju);else pin(n)};
+    document.getElementById('f').onsubmit=function(ev){ev.preventDefault();if(A[1].value!==A[2].value){e.textContent='Ulangan PIN baru belum sama.';return}b.disabled=true;b.textContent='Menyimpan…';e.textContent='';var v=A[1].value.trim();
+      pusat('gantiPin',{nama:n,lama:A[0].value.trim(),baru:v}).then(function(){return masuk(n,v)}).catch(function(x){b.disabled=false;b.textContent='Simpan PIN baru';e.textContent=x.message})}}
+  function masuk(n,v){return pusat('masuk',{nama:n,pin:v}).then(function(h){
+    ['pesanan_token','pesanan_master','pesanan_salinan','pengajuan_token','panen_sesi','panen_super','panen_nama','panen_spv','panen_dataTerakhir'].concat(baca('panen_namaTerakhir')!==h.nama?['panen_jalan']:[]).forEach(function(x){tulis(x,null)});
+    if(h.pesanan)tulis('pesanan_token',h.pesanan);if(h.pengajuan)tulis('pengajuan_token',h.pengajuan);if(h.panen){tulis('panen_sesi',h.panen.sesi);tulis('panen_namaTerakhir',h.panen.nama);if(h.super)tulis('panen_super',{exp:h.panen.habis})}
+    tulis('novio_saya',{nama:h.nama,super:h.super,token:h.token,akses:{pesanan:!!h.pesanan,panen:!!h.panen,pengajuan:!!h.pengajuan}});pergi(h[tuju]?tuju:'beranda')})}
+  M.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.n)pin(b.dataset.n);else if(b.dataset.super)pin('');else if(b.dataset.lagi)ambil()};
+  function ambil(){if(!D&&!ganti)daftar();pusat('daftar').then(function(r){var beda=JSON.stringify(r)!==JSON.stringify(D);D=r;tulis('novio_daftar',r);if(beda&&layar==='daftar'&&!((document.getElementById('c')||{}).value))daftar();sasar()}).catch(function(e){if(!D&&layar!=='ganti')M.innerHTML=K+'<h1>Belum tersambung</h1><p>'+esc(e.message)+'</p><button class="u" data-lagi="1">Coba lagi</button>'})}
+  function sasar(){if(!nama||layar!=='daftar'||!D)return;var n=nama;nama='';if(D.some(function(x){return x[1].indexOf(n)>=0}))pin(n)}
+  if(ganti&&nama){var g=nama;nama='';gantiPin(g)}else if(D){daftar();sasar()}ambil();
+})();
+</script>
+<script>
+/* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
+(function(){
+  var V='eafe306e42',N='Novio Latihan',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
+    l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+    var s=document.createElement('span');s.style.flex='1';s.textContent=teks;l.appendChild(s);
+    function tb(j,f,g){var b=document.createElement('button');b.textContent=j;b.style.cssText='border:0;border-radius:12px;min-height:40px;padding:0 14px;font:inherit;flex:none;'+g;b.onclick=f;l.appendChild(b)}
+    if(tombol)tb(tombol,function(){l.remove();aksi()},'background:#fff;color:#1B5A38');
+    tb('Nanti',function(){l.remove();if(tutup)tutup()},'background:transparent;color:#fff');document.body.appendChild(l)}
+  function nanti(){ingat('web_nanti',String(Date.now()))}
+  function boleh(){return !mandiri&&Date.now()-Number(ingat('web_nanti')||0)>2592e5}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ajak=e;if(boleh())pita('Pasang '+N+' di perangkat ini supaya tinggal buka dari ikonnya.','Pasang',function(){ajak.prompt()},nanti)});
+  addEventListener('load',function(){if(ios&&boleh())setTimeout(function(){pita('Pasang di iPhone: tekan tombol Bagikan, lalu "Tambah ke Layar Utama".','',null,nanti)},1500);
+    if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})});
+  function cek(){if(document.hidden||Date.now()-tadi<3e5)return;tadi=Date.now();fetch('versi.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():V}).then(function(t){if(t.trim()&&t.trim()!==V)pita('Ada versi baru aplikasi.','Muat ulang',function(){location.reload()})}).catch(function(){})}
+  document.addEventListener('visibilitychange',cek);setInterval(cek,6e4);
+})();
+</script>
+</body></html>
