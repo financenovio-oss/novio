@@ -1,5 +1,5 @@
 // Selalu mengambil tampilan terbaru dulu. Kalau sinyal hilang, pakai yang tersimpan. Data pesanan dan panen tidak pernah disimpan di sini.
-const K='latihan-beranda-2725c63828';
+const K='latihan-beranda-49e1d0e573';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(K).then(c=>c.addAll(['./','ikon-192.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(a=>Promise.all(a.filter(k=>k.startsWith('latihan-beranda-')&&k!==K).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
