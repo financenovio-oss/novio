@@ -13,7 +13,7 @@
   ['localStorage','sessionStorage'].forEach(function(n){var a;try{a=window[n]}catch(e){return}var b=bungkus(a);Object.defineProperty(window,n,{configurable:true,get:function(){return b}})});
   window.LATIHAN=true;
   addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='#ltBingkai{position:fixed;inset:0;z-index:98;pointer-events:none;border:4px solid #F28C00}#ltBingkai b{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#F28C00;color:#2B1700;font:700 12px/1 -apple-system,Inter,system-ui,sans-serif;padding:3px 12px 5px;border-radius:0 0 10px 10px;white-space:nowrap}@media print{#ltBingkai{display:none}}';document.head.appendChild(s);
-    var d=document.createElement('div');d.id='ltBingkai';d.innerHTML='<b>Latihan · data contoh</b>';document.body.appendChild(d)});
+    var d=document.createElement('div');d.id='ltBingkai';d.innerHTML='<b>MODE UJI · data contoh</b>';document.body.appendChild(d)});
 })();
 /* Pengganti google.script.run di luar halaman Google. Akun Google di HP tidak pernah ikut terkirim (credentials: 'omit'),
    jadi banyaknya email di Chrome tidak berpengaruh. Yang membuka data tetap nama dan PIN. */
@@ -1473,7 +1473,7 @@ function layarSandi(st){
     '<div style="margin-top:22px"><input class="isian" id="pw" type="password" autocomplete="'+(baru?'new-password':'current-password')+'" placeholder="Password" aria-label="Password">'+
     (baru?'<input class="isian" id="pw2" type="password" autocomplete="new-password" placeholder="Ulangi password" aria-label="Ulangi password" style="margin-top:10px">':'')+
     '<button class="utama" id="masukSpv">'+(baru?'Simpan dan masuk':'Masuk')+'</button></div>'+
-    (baru?'':'<div class="info">'+IK.info+'<span>Lupa password? Minta pemilik file menjalankan resetPasswordSpv di Apps Script.</span></div>')+'</div>';
+    (baru?'':'<div class="info">'+IK.info+'<span>Lupa password? Hubungi Pak Feri untuk mengosongkannya.</span></div>')+'</div>';
   $('#kembali').onclick = ()=> render();
   const kirim = async ()=>{
     const pw = $('#pw').value;
@@ -1647,7 +1647,7 @@ else if (window.NOVIO && sesi() && NOVIO.beda(pemilikPin())) layarMasuk(); else 
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='b9e472582d',N='Novio Latihan',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='7f1b9cfe2f',N='Novio Latihan',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
