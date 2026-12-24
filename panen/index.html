@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Panen Novio</title>
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#F2F2F7"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Panen"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#F2F2F7"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Novio"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
 /* Pengganti google.script.run di luar halaman Google. Akun Google di HP tidak pernah ikut terkirim (credentials: 'omit'),
    jadi banyaknya email di Chrome tidak berpengaruh. Yang membuka data tetap nama dan PIN. */
@@ -36,17 +36,27 @@
   function lainMasuk(){return !!baca(LAIN==='panen'?'panen_sesi':'pesanan_token')}
   var P=new URLSearchParams(location.hash.slice(1)),awal=P.get('buka')||'',minta=P.get('nama')||'',tamu=minta;
   if(location.hash)history.replaceState(null,'',location.pathname);
+  /* Hak akses dibaca ulang dari server tiap 6 jam, jadi menu ikut berubah kalau kolom aksesnya diubah. Server tetap yang memutuskan. */
+  var tanya=0;
+  function cekAkses(nama){var h=baca('novio_akses');if(tanya||!nama||(h&&h.nama===nama&&Date.now()-h.t<216e5))return;var o=baca('pesanan_token');if(o&&o.peran==='SPV')return;tanya=1;
+    fetch('https://script.google.com/macros/s/AKfycby_bXfl4SH5Gk114s5mDhtiL_jIjNon4b_IG8ozKyl172K7hrDyz1BWrXaTgmxnTPpR/exec',{method:'POST',credentials:'omit',cache:'no-store',body:JSON.stringify(LAIN==='panen'?{fn:'getDaftarMasuk',arg:[]}:{fn:'api',arg:['daftarNama','',{}]})}).then(function(r){return r.json()}).then(function(d){if(!d.ok)return;var l=d.hasil;if(LAIN==='pesanan'){l=JSON.parse(l);if(!l.ok)return;l=l.data}
+      var v={nama:nama,t:Date.now()};v[INI]=true;v[LAIN]=l.some(function(x){return x.nama===nama});tulis('novio_akses',v)}).catch(function(){})}
   var N=window.NOVIO={
     /* dipanggil aplikasi ini setiap menunya digambar */
-    catat:function(nama,menu){var v={nama:nama,menu:menu};if(JSON.stringify(baca('novio_menu_'+INI))!==JSON.stringify(v))tulis('novio_menu_'+INI,v)},
-    lupa:function(){tulis('novio_menu_'+INI,null)},
+    catat:function(nama,menu){var v={nama:nama,menu:menu};if(JSON.stringify(baca('novio_menu_'+INI))!==JSON.stringify(v))tulis('novio_menu_'+INI,v);if(baca('novio_terakhir')!==INI)tulis('novio_terakhir',INI);cekAkses(nama)},
+    /* Masuk dan keluar selalu lewat pintu depan, berlaku untuk kedua aplikasi sekaligus. */
+    masuk:function(p){if(p)try{sessionStorage.setItem('novio_pesan',p)}catch(e){}location.replace('../#ulang=1&app='+INI+'&buka='+encodeURIComponent(awal)+'&nama='+encodeURIComponent(tamu))},
+    keluar:function(p,sengaja){var s=baca('panen_sesi');
+      if(s)try{fetch(INI==='panen'?'https://script.google.com/macros/s/AKfycbzfmhcG3rf7E_aRG1vW4I7Xr_9wPyP-5KDvKUO3MgYOLOwmE9SNbKGwYxRR6L6_1Pc/exec':'https://script.google.com/macros/s/AKfycby_bXfl4SH5Gk114s5mDhtiL_jIjNon4b_IG8ozKyl172K7hrDyz1BWrXaTgmxnTPpR/exec',{method:'POST',credentials:'omit',keepalive:true,body:JSON.stringify({fn:'keluar',arg:[{sesi:s}]})}).catch(function(){})}catch(e){}
+      ['pesanan_token','pesanan_master','pesanan_salinan','panen_sesi','panen_super','panen_spv','panen_nama','panen_dataTerakhir','novio_menu_pesanan','novio_menu_panen','novio_akses'].concat(sengaja?['panen_jalan']:[]).forEach(function(k){tulis(k,null)});tamu='';N.masuk(p)},
     awal:function(){var a=awal;awal='';return a},
     minta:function(){return minta},
     /* true = sesi yang tersimpan milik orang lain, jadi minta masuk dulu */
     beda:function(nama){return !!minta&&!sama(minta,nama)},sudah:function(){minta=''},
     /* menu dari aplikasi satunya untuk orang ini. atasan = perannya memang membawahi kedua bagian */
-    menu:function(nama,atasan,penuh){var m=baca('novio_menu_'+LAIN),ada=lainMasuk()&&m&&sama(m.nama,nama);if(ada)return m.menu;
-      if(penuh&&LAIN==='panen')return[['panen','Panen','Kebun – Panen'],['taksasi','Taksasi',''],['rekapPanen','Rekap panen',''],['spv','Dashboard','']];
+    menu:function(nama,atasan,penuh){var h=baca('novio_akses'),pim=atasan;h=h&&h.nama===nama?h:null;if(h&&!penuh){if(!h[LAIN])return[];atasan=true}
+      var m=baca('novio_menu_'+LAIN),ada=lainMasuk()&&m&&sama(m.nama,nama);if(ada)return m.menu;
+      if((penuh||atasan)&&LAIN==='panen')return[['panen','Panen','Kebun – Panen'],['taksasi','Taksasi',''],['rekapPanen','Rekap panen','']].concat(penuh||pim?[['spv','Dashboard','']]:[]);
       return atasan?(LAIN==='panen'?[['panen','Panen','Kebun – Panen']]:[['','Pesanan dan packing','Pesanan']]):[]},
     /* Superadmin Pesanan masuk ke Panen tanpa PIN kedua: minta tiket sekali pakai ke server Pesanan, tukar di server Panen. */
     bisaSuper:function(){var o=INI==='panen'&&baca('pesanan_token');return !!(o&&o.token&&o.peran==='SPV')},
@@ -68,7 +78,7 @@
   function aman(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
   function menuPanen(d){return[['panen','Panen','Kebun – Panen'],['taksasi','Taksasi',''],['rekapPanen','Rekap panen','']].concat(d.spv?[['spv','Dashboard','']]:[])}
   function tekan(id,milik){var l=document.getElementById('nvLbr');if(l)l.remove();if(milik)N.app.buka(id);else N.ke(id,N.app.nama()||tamu)}
-  function lembar(a,b){var l=document.createElement('div');l.id='nvLbr';l.innerHTML='<div role="dialog" aria-label="Semua menu"><h2>Semua menu</h2>'+a.map(function(x){return(x[2]?'<p>'+aman(x[2])+'</p>':'')+'<button data-i="'+aman(x[0])+'" data-s="1">'+svg(x[0])+aman(x[1])+'</button>'}).join('')+b.map(function(x){return(x[2]?'<p>'+aman(x[2])+'</p>':'')+'<button data-i="'+aman(x[0])+'">'+svg(x[0])+aman(x[1])+'</button>'}).join('')+'</div>';
+  function lembar(a,b){var l=document.createElement('div');l.id='nvLbr';l.innerHTML='<div role="dialog" aria-label="Semua menu"><h2>Semua menu</h2>'+b.map(function(x){return(x[2]?'<p>'+aman(x[2])+'</p>':'')+'<button data-i="'+aman(x[0])+'">'+svg(x[0])+aman(x[1])+'</button>'}).join('')+a.map(function(x){return(x[2]?'<p>'+aman(x[2])+'</p>':'')+'<button data-i="'+aman(x[0])+'" data-s="1">'+svg(x[0])+aman(x[1])+'</button>'}).join('')+'</div>';
     l.onclick=function(e){var b=e.target.closest('button');if(b)tekan(b.dataset.i,b.dataset.s);else if(e.target===l)l.remove()};document.body.appendChild(l)}
   function segar(){
     if(!N.app)return;var d=N.app.data(),saya=N.app.nama(),masuk=!!baca('panen_sesi')&&!!d&&!!d.nama;
@@ -78,7 +88,7 @@
     if(!nav){nav=document.createElement('nav');nav.id='nvNav';nav.setAttribute('aria-label','Menu');document.body.appendChild(nav);nav.onclick=function(e){var x=e.target.closest('button');if(!x)return;if(x.dataset.l)lembar(nav.a,nav.b);else tekan(x.dataset.i,x.dataset.s)}}
     nav.a=a;nav.b=b;var ut=['pack','hari','label','pesan',''].filter(function(i){return b.some(function(x){return x[0]===i})}).slice(0,3);
     function tb(x,milik,hp){return(x[2]?'<div class="g">'+aman(x[2])+'</div>':'')+'<button data-i="'+aman(x[0])+'"'+(milik?' data-s="1"':'')+' class="'+(milik&&x[0]===akt||hp&&milik?'on ':'')+(hp?'':'x')+'"'+(milik&&x[0]===akt?' aria-current="page"':'')+'>'+svg(x[0])+aman(x[0]===''&&innerWidth<900?'Pesanan':x[1])+'</button>'}
-    nav.innerHTML='<div class="m">Novio</div>'+a.map(function(x){return tb(x,1,x[0]==='panen')}).join('')+b.map(function(x){return tb(x,0,ut.indexOf(x[0])>=0)}).join('')+(a.length+b.length>2?'<button class="l" data-l="1"><svg viewBox="0 0 24 24" style="stroke-width:3.4"><path d="'+N.ikon.lain+'"/></svg>Lainnya</button>':'');
+    nav.innerHTML='<div class="m">Novio</div>'+b.map(function(x){return tb(x,0,ut.indexOf(x[0])>=0)}).join('')+a.map(function(x){return tb(x,1,x[0]==='panen')}).join('')+(a.length+b.length>2?'<button class="l" data-l="1"><svg viewBox="0 0 24 24" style="stroke-width:3.4"><path d="'+N.ikon.lain+'"/></svg>Lainnya</button>':'');
   }
   N.pasang=function(app){N.app=app;segar();var j=0;new MutationObserver(function(){if(!j){j=1;requestAnimationFrame(function(){j=0;segar()})}}).observe(document.getElementById('app'),{childList:true,subtree:false})};
 })();
@@ -628,15 +638,17 @@ async function masukSuper(){
     if (simpan.get('namaTerakhir') !== r.nama){ simpan.hapus('dataTerakhir'); simpan.hapus('spv'); simpan.hapus('jalan'); jalan = {}; }
     simpan.set('sesi', r.sesi); simpan.set('super', {exp:r.habis}); simpan.hapus('nama'); simpan.set('namaTerakhir', r.nama); NOVIO.sudah();
     return muat();
-  }catch(e){ toast('Belum bisa masuk otomatis: '+pesan(e)); return sesi() && !NOVIO.beda(pemilikPin()) ? muat() : layarMasuk(); }
+  }catch(e){ toast('Belum bisa masuk otomatis: '+pesan(e)); return sesi() && !NOVIO.beda(pemilikPin()) ? muat() : NOVIO.masuk('Panen belum bisa dibuka: '+pesan(e)); }
 }
 function sesiHabis(){
   if (window.NOVIO && simpan.get('super') && NOVIO.bisaSuper() && Date.now()-superCoba > 60000){ simpan.hapus('sesi'); return masukSuper(); }
+  if (window.NOVIO) return NOVIO.keluar('PIN atau aksesmu berubah. Pilih nama lalu masuk lagi.');
   simpan.hapus('super');
   simpan.hapus('dataTerakhir'); simpan.hapus('sesi'); simpan.hapus('spv'); tundaRender = false; data = null; dataTk = null; dataRekap = null;
   tutupLembar(); toast('Silakan masuk lagi dengan email kamu.'); layarMasuk();
 }
 async function layarMasuk(langkah, pilih){
+  if (window.NOVIO) return NOVIO.masuk(); // satu pintu masuk untuk Pesanan dan Panen
   if (langkah === 'pin'){
     $('#app').innerHTML = pitaDemo() +
       '<div class="layar"><button class="tautan" id="kembaliNama">‹ Bukan '+esc(pilih)+'</button>'+
@@ -718,7 +730,7 @@ async function layarPilihNama(daftar){
   $('#cariNama').oninput = e=>{ const q = e.target.value.trim().toLowerCase();
     $$('[data-nama]').forEach(b=>{ b.style.display = !q || b.dataset.nama.toLowerCase().indexOf(q)>=0 ? '' : 'none'; }); };
   if ($('#batalGanti')) $('#batalGanti').onclick = ()=> render();
-  $('#keluarSaja').onclick = ()=>{ panggil('keluar', {sesi:sesi()}).catch(()=>{}); ['sesi','super','spv','jalan'].forEach(k=>simpan.hapus(k)); layarMasuk(); };
+  $('#keluarSaja').onclick = ()=>{ if (window.NOVIO) return NOVIO.keluar('', 1); panggil('keluar', {sesi:sesi()}).catch(()=>{}); ['sesi','super','spv','jalan'].forEach(k=>simpan.hapus(k)); layarMasuk(); };
 }
 
 /* ===== Muat data ===== */
@@ -1641,7 +1653,7 @@ else if (window.NOVIO && sesi() && NOVIO.beda(pemilikPin())) layarMasuk(); else 
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='567efbabfa',N='Panen Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='af90dbd7a1',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
@@ -1651,7 +1663,7 @@ else if (window.NOVIO && sesi() && NOVIO.beda(pemilikPin())) layarMasuk(); else 
     tb('Nanti',function(){l.remove();if(tutup)tutup()},'background:transparent;color:#fff');document.body.appendChild(l)}
   function nanti(){ingat('web_nanti',String(Date.now()))}
   function boleh(){return !mandiri&&Date.now()-Number(ingat('web_nanti')||0)>2592e5}
-  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ajak=e;if(boleh())pita('Pasang '+N+' di HP ini supaya tinggal buka dari ikonnya.','Pasang',function(){ajak.prompt()},nanti)});
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ajak=e;if(boleh())pita('Pasang '+N+' di perangkat ini supaya tinggal buka dari ikonnya.','Pasang',function(){ajak.prompt()},nanti)});
   addEventListener('load',function(){if(ios&&boleh())setTimeout(function(){pita('Pasang di iPhone: tekan tombol Bagikan, lalu "Tambah ke Layar Utama".','',null,nanti)},1500);
     if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})});
   function cek(){if(document.hidden||Date.now()-tadi<3e5)return;tadi=Date.now();fetch('versi.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():V}).then(function(t){if(t.trim()&&t.trim()!==V)pita('Ada versi baru aplikasi.','Muat ulang',function(){location.reload()})}).catch(function(){})}
