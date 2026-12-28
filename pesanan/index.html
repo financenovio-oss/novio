@@ -82,7 +82,7 @@
     ['p:panen','p:taksasi','p:rekapPanen'].forEach(function(i){t(F,'Kebun – Panen',i)});t(F,'Kebun – Panen','p:spv','Dashboard kebun');
     function belum(s,g,l,k){l.forEach(function(nm){t(s,g,'p:belum:'+nm+'|'+s,nm,ik[k]||ik.rekap,'belum')})}
     var KR=['Ambil barang','Antar','Bensin','Bagi tugas driver'],BL=['Proses beli','Gudang','Project','Laporan pengeluaran'];
-    belum(F,'Pengiriman',KR,'lc');belum(F,'Pembelian dan gudang',BL,'lc');pakai.stoklc=1;
+    [['beranda/ambil','Ambil barang'],['beranda/kirim','Antar'],['beranda/bensin','Bensin'],['beranda/bagi','Bagi tugas driver']].forEach(function(m){t(F,'Pengiriman','p:lc/'+m[0],m[1],IK['p:lc']||ik.lc,0)});belum(F,'Pembelian dan gudang',BL,'lc');pakai.stoklc=1;
     n.forEach(function(x){if(!pakai[x[0]]&&x[0]!=='p:lc')t(F,'',x[0])});
     if(by['p:lc']){var lk=IK['p:lc'];pakai['p:lc']=1;
       [['Processed product',[['pengajuan/olahan','Pesanan LC'],['pengajuan/lc','Stok LC'],['beranda/produkbaru','Daftar produk baru']]],['Bombucha',[['beranda/produksi','Produksi'],['beranda/outlet','Outlet'],['beranda/tagihan','Tagihan'],['pengajuan/canvas','Canvasser']]],['Event dan hampers',[['beranda/event','Event'],['beranda/hampers','Hampers']]],['Penjualan',[['beranda/uang','Catatan penjualan'],['pengajuan/jual','Bagi hasil Novio Bali']]]].forEach(function(g){g[1].forEach(function(m){t(C,g[0],'p:lc/'+m[0],m[1],lk,0)})});
@@ -1120,7 +1120,7 @@ mulai();setInterval(segarkan,60000);
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='bfb2b9a906',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='96de7135f5',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
