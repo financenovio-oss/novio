@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F5F5F7">
+<title>Arsip</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F5F5F7;color:#1D1D1F;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font-family:inherit;color:inherit}
+.bt{all:unset;box-sizing:border-box;cursor:pointer}
+.bt:focus-visible,a:focus-visible{outline:3px solid rgba(36,114,72,.4);outline-offset:2px;border-radius:10px}
+.titik{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.kuning{background:#FFB800}.biru{background:#3B7DD8}.abu{background:#C7C7CC}
+.mut{color:#66666B}
+.wadah{display:flex;min-height:100vh}
+nav.sisi{display:none}
+.utama{flex:1;min-width:0;max-width:620px;margin:0 auto;display:flex;flex-direction:column}
+.kep{position:sticky;top:0;z-index:3;background:#F5F5F7;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;border-bottom:1px solid #ECECEF}
+.kep .atas{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:500}
+.kep h1{margin:4px 0 10px;font-size:30px;font-weight:700;letter-spacing:-.02em}
+.balik{display:inline-flex;align-items:center;min-height:36px;color:#247248;font-weight:600;text-decoration:none}
+.cari{width:100%;font-size:16px;border:1px solid #DCDCE1;border-radius:12px;padding:10px 12px;background:#fff;margin-bottom:10px}
+.tab{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}.tab::-webkit-scrollbar{display:none}
+.tab .bt{flex:none;min-height:36px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:500;background:#EBEBF0;display:inline-flex;align-items:center}
+.tab .bt.on{background:#247248;color:#fff;font-weight:600}
+.isi{flex:1;padding:14px 18px 40px;display:flex;flex-direction:column;gap:10px}
+.intro{font-size:14px;line-height:1.45;color:#66666B;padding:0 2px}
+h3.gr{margin:10px 2px 0;font-size:13px;font-weight:600;color:#66666B;text-transform:uppercase;letter-spacing:.04em}
+.fd{background:#fff;border-radius:18px;overflow:hidden}
+.fdh{display:flex;gap:12px;align-items:center;width:100%;padding:14px 16px;text-align:left}
+.fdh svg{width:26px;height:26px;flex:none;fill:none;stroke:#247248;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fdh .jd{font-size:16px;font-weight:600;line-height:1.3}.fdh .sb{font-size:13px;color:#66666B;margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fdh .tanda{margin-left:auto;font-size:18px;color:#A1A1A6}
+.fdb{border-top:1px solid #ECECEF}
+.aks{display:flex;gap:6px;flex-wrap:wrap}
+.tk{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:600;background:#EBEBF0;color:#1D1D1F;text-decoration:none;white-space:nowrap}
+.tk.u{background:#247248;color:#fff}.tk.on{background:#E6F1EA;color:#1B5A38}.tk.bh{background:#FFF3D6;color:#7A4D00}
+.fa{padding:10px 16px 12px;background:#FAFAFB}
+.fl{padding:12px 16px;border-top:1px solid #F0F0F3;display:flex;flex-direction:column;gap:8px}
+.fl .nm{font-size:15px;font-weight:600;line-height:1.3;word-break:break-word}.fl .mt{font-size:12.5px;color:#66666B;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lama{padding:10px 16px;border-top:1px solid #F0F0F3;font-size:12.5px;color:#66666B}
+.awas{background:#FFF3D6;color:#5C3A00;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+.kosong{background:#fff;border-radius:18px;padding:18px 16px;font-size:14px;line-height:1.45;color:#66666B}
+.kaki{margin-top:6px;border:1px dashed #C7C7CC;border-radius:18px;padding:14px 16px;font-size:13.5px;line-height:1.45;color:#66666B}
+.galat{background:#FDECEA;color:#8C1D18;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45}
+.kt{background:#fff;border-radius:18px;padding:16px}
+.kt h2{margin:0 0 4px;font-size:17px}
+.op{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #F0F0F3;font-size:14.5px;line-height:1.35;cursor:pointer}.op:first-of-type{border-top:0}
+.op input{width:20px;height:20px;margin:1px 0 0;accent-color:#247248;flex:none}.op small{display:block;color:#66666B;font-size:12.5px;margin-top:2px}
+textarea{font-size:15px;width:100%;border:1px solid #DCDCE1;border-radius:12px;padding:10px 12px;min-height:70px;resize:vertical}
+.tb{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:99px;font-size:14px;font-weight:600;background:#247248;color:#fff}
+.tb.l{background:#EBEBF0;color:#1D1D1F}.tb.m{background:#B3261E}
+.lembar{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+.lembar .kot{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;font-size:14.5px;line-height:1.5}
+.lembar h2{margin:0;font-size:20px;line-height:1.3}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1D1D1F;color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
+.prev{border:2px solid #247248;border-radius:20px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.prev .hd{font-size:12px;font-weight:600;color:#247248;text-transform:uppercase;letter-spacing:.04em}
+@media (min-width:900px){
+  .lembar{align-items:center}.lembar .kot{border-radius:22px}
+  nav.sisi{display:flex;width:230px;flex:none;background:#fff;border-right:1px solid #E5E5EA;padding:26px 14px;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+  .merek{font-family:"Century Gothic","Avenir Next",sans-serif;font-size:20px;color:#689F38;letter-spacing:.08em;padding:0 12px 4px;text-decoration:none}
+  .peran{font-size:12px;color:#66666B;padding:0 12px 18px}
+  .mn{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 12px;border-radius:10px;font-size:14.5px;font-weight:500}
+  .mn span{flex:1}.mn em{font-style:normal;font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px;background:#EBEBF0}
+  .mn.on{background:#E6F1EA;color:#1B5A38;font-weight:600}.mn.on em{background:#247248;color:#fff}
+  .sisi .ket{margin-top:auto;font-size:12.5px;line-height:1.45;color:#66666B;padding:16px 12px 0}
+  .utama{max-width:none;margin:0}.kep{position:static;border:0;padding:26px 30px 0}.kep .atas,.tab{display:none}
+  .cari{max-width:420px}.isi{padding:8px 30px 40px}
+  /* di laptop: tiap folder jadi tabel */
+  .fl{flex-direction:row;align-items:center;gap:14px;padding:10px 16px}
+  .fl .nmw{flex:1;min-width:0}.fl .mt{min-width:0}.fl .kj{width:120px;flex:none;font-size:13px;color:#66666B}.fl .ku{width:100px;flex:none;font-size:13px;color:#66666B}.fl .ka{width:170px;flex:none;font-size:13px;display:flex;gap:6px;align-items:center}
+  .fl .aks{flex:0 1 auto;max-width:440px;justify-content:flex-end}
+  .fl .mt .hpS{display:none}
+  .kolom{display:flex;gap:14px;padding:8px 16px;font-size:12px;font-weight:600;color:#66666B;border-top:1px solid #ECECEF;background:#FAFAFB}
+  .kolom span:first-child{flex:1}.kolom .kj{width:120px}.kolom .ku{width:100px}.kolom .ka{width:170px}.kolom .kz{width:300px;text-align:right}
+}
+@media (max-width:899px){.fl .kj,.fl .ku,.fl .ka,.kolom{display:none}}
+</style>
+</head>
+<body>
+<div id="app"><div class="isi"><div class="kosong">Memuat arsip…</div></div></div>
+<script>
+(function(){
+  var MODE='asli',ALAMAT='https://script.google.com/macros/s/AKfycbwiZR8itTtduAWPPoQLYWZd-1r_eohR0qkhbgDX9UOsjlNrtNIfQANP9bPQkzvxXCiA/exec',BALIK='../pesanan/';
+  var S={laci:'siap',buka:{},q:'',lihat:0},D=null,GL='';
+  var IKF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18"/></svg>';
+  var TIMK={aplikasi:'Tim masuk ke aplikasi Novio untuk melihat halaman ini.',akun:'Hanya akun Novio yang kamu tulis di bawah, dan mereka cuma bisa melihat.',link:'Siapa saja yang punya link halaman ini bisa membuka, termasuk orang luar.'};
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+  function baca(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+  function laci(id){return D&&D.laci.filter(function(l){return l.id===id})[0]}
+  function idx(){var m={};if(D)D.laci.forEach(function(l){l.grup.forEach(function(g){g.folder.forEach(function(f){m[f.id]={x:f,laci:l.id,f:1};f.file.forEach(function(x){m[x.id]={x:x,laci:l.id,f:0,folder:f}})})})});return m}
+  function akses(x){return'<span class="titik '+esc(x.aksesW)+'"></span>'+esc(x.aksesT)}
+  /* ---------- server ---------- */
+  /* asli: superadmin aplikasi Novio meminta tiket sekali pakai ke Pesanan, lalu server Learning Center (yang punya izin Drive) memberi sesi Arsip 12 jam.
+     latihan: sesi superadmin ruang latihan. */
+  var PESANAN='https://script.google.com/macros/s/AKfycby_bXfl4SH5Gk114s5mDhtiL_jIjNon4b_IG8ozKyl172K7hrDyz1BWrXaTgmxnTPpR/exec';
+  function post(u,b){return fetch(u,{method:'POST',credentials:'omit',cache:'no-store',body:JSON.stringify(b)}).then(function(r){return r.json().catch(function(){throw new Error(MODE==='asli'&&u===ALAMAT?'Server Arsip belum diberi izin Google oleh pemilik. Pak Feri perlu menjalankan izinkanArsip sekali di Apps Script Learning Center.':'Server menjawab dengan halaman, bukan data. Coba lagi sebentar.')})}).then(function(d){if(!d.ok)throw new Error(d.pesan);return d.hasil})}
+  function sesiAsli(){var x=baca('novio_arsip_sesi');if(x&&x.sesi&&x.habis>Date.now()+6e4)return Promise.resolve(x.sesi);
+    var o=baca('pesanan_token');if(!o||!o.token||o.peran!=='SPV')return Promise.reject(new Error('Menu ini khusus superadmin. Masuk dulu di aplikasi Novio sebagai superadmin.'));
+    return post(PESANAN,{fn:'api',arg:['tiketArsip',o.token,{}]}).then(function(t){t=JSON.parse(t);if(!t.ok)throw new Error(t.pesan);return post(ALAMAT,{fn:'masukArsip',arg:[{tiket:t.data.tiket}]}).catch(function(e){if(e instanceof TypeError)throw new Error('Server Arsip belum bisa dihubungi. Kemungkinan besar belum diberi izin Google oleh pemilik: jalankan izinkanArsip sekali di Apps Script Learning Center.');throw e})})
+      .then(function(h){try{localStorage.setItem('novio_arsip_sesi',JSON.stringify({sesi:h.sesi,habis:h.habis}))}catch(e){}return h.sesi})}
+  function minta(fn,isi,ulang){
+    if(MODE==='asli')return sesiAsli().then(function(se){var p=isi||{};delete p.token;p.sesi=se;return post(ALAMAT,{fn:fn,arg:[p]})}).catch(function(e){if(/SESI_ARSIP_HABIS/.test(e.message)&&!ulang){try{localStorage.removeItem('novio_arsip_sesi')}catch(x){}return minta(fn,isi,1)}throw e});
+    var s=baca('novio_saya');if(!s||!s.token||!s.super)return Promise.reject(new Error('Menu ini khusus superadmin. Masuk dulu di ruang latihan sebagai superadmin.'));
+    var p=isi||{};p.token=s.token;return post(ALAMAT+'?app=pusat',{fn:fn,arg:[p]})}
+  function pesanGL(e){return/fetch|network|load/i.test(e.message)?'Sinyal terputus. Coba lagi sebentar.':e.message}
+  function ambil(segar){minta('arsip',{segar:!!segar}).then(function(d){D=d;GL='';gambar()},function(e){GL=pesanGL(e);gambar()})}
+  var sibuk=0;
+  function ubah(isi){if(sibuk)return Promise.reject(new Error('Tunggu sebentar.'));sibuk=1;
+    return minta('arsipUbah',isi).then(function(d){sibuk=0;D=d;gambar();return d},function(e){sibuk=0;throw new Error(pesanGL(e))})}
+  function toast(t){var x=document.createElement('div');x.className='toast';x.setAttribute('role','status');x.textContent=t;document.body.appendChild(x);setTimeout(function(){x.remove()},2800)}
+  function salin(t){function lama(){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+    var p=navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(t).then(function(){return true},lama):Promise.resolve(lama());
+    p.then(function(ok){toast(ok?(MODE==='asli'?'Link tersalin':'Link contoh tersalin'):'Belum bisa menyalin. Tekan lama link-nya.')})}
+  /* ---------- potongan tampilan ---------- */
+  function tBuka(u,t){return MODE==='asli'?'<a class="tk u" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+t+'</a>':'<button type="button" class="bt tk u" data-contoh="1">'+t+'</button>'}
+  function tUnduh(x){return(x.unduh||[]).map(function(u){var t='Unduh'+(u[0]?' '+u[0]:'');return MODE==='asli'?'<a class="tk" href="'+esc(u[1])+'" target="_blank" rel="noopener noreferrer">'+esc(t)+'</a>':'<button type="button" class="bt tk" data-contoh="1">'+esc(t)+'</button>'}).join('')}
+  function tTim(x,lc){if(lc!=='siap'||x.kumpulan)return'';return'<button type="button" class="bt tk'+(x.tim?' on':'')+'" data-tim="'+esc(x.id)+'" data-pilih="'+(x.tim?0:1)+'" aria-pressed="'+!!x.tim+'">'+(x.tim?'✓ Di halaman tim':'+ Halaman tim')+'</button>'}
+  function tTutup(x){return x.akses==='link'&&!x.kumpulan?'<button type="button" class="bt tk bh" data-tutup="'+esc(x.id)+'">Tutup link</button>':''}
+  function baris(x,lc){return'<div class="fl"><div class="nmw"><div class="nm">'+esc(x.nama)+'</div><div class="mt"><span class="hpS">'+esc(x.jenisT)+(x.ubahT?' · '+esc(x.ubahT):'')+' ·</span><span class="hpS" style="display:inline-flex;gap:6px;align-items:center">'+akses(x)+'</span>'+(x.sub?'<span>di '+esc(x.sub)+'</span>':'')+(x.folderNama&&S.q?'<span>'+esc(x.folderNama)+'</span>':'')+'</div></div><div class="kj">'+esc(x.jenisT)+'</div><div class="ku">'+esc(x.ubahT)+'</div><div class="ka">'+akses(x)+'</div>'+
+    '<div class="aks">'+tBuka(x.url,'Buka')+'<button type="button" class="bt tk" data-salin="'+esc(x.url)+'">Salin link</button>'+tUnduh(x)+tTim(x,lc)+tTutup(x)+'</div></div>'}
+  function folder(f,lc){var b=S.buka[f.id]||S.q,nl=f.file.filter(function(x){return x.akses==='link'}).length;
+    var h='<div class="fd"><button type="button" class="bt fdh" data-buka="'+esc(f.id)+'" aria-expanded="'+!!b+'">'+IKF+'<div style="min-width:0"><div class="jd">'+esc(f.nama)+'</div><div class="sb">'+(f.file.length+f.lebih)+' file · '+(f.kumpulan?'file lepas':akses(f))+(f.tim?' · di halaman tim':'')+'</div></div><span class="tanda" aria-hidden="true">'+(b?'−':'+')+'</span></button>';
+    if(!b)return h+'</div>';
+    h+='<div class="fdb"><div class="fa aks">'+tBuka(f.url,f.kumpulan?'Buka folder asal':'Buka folder')+(f.kumpulan?'':'<button type="button" class="bt tk" data-salin="'+esc(f.url)+'">Salin link folder</button>')+tTim(f,lc)+tTutup(f)+'</div>';
+    if(!f.kumpulan&&f.akses!=='link'&&nl)h+='<div class="lama">Folder ini tertutup, tapi '+nl+' file di dalamnya masih punya link terbuka sendiri.</div>';
+    h+=f.file.length?'<div class="kolom"><span>Nama</span><span class="kj">Jenis</span><span class="ku">Diubah</span><span class="ka">Siapa bisa buka</span><span class="kz"></span></div>'+f.file.map(function(x){return baris(x,lc)}).join(''):'<div class="lama">Folder ini masih kosong.</div>';
+    if(f.lebih)h+='<div class="lama">'+f.lebih+' file lain tidak ditampilkan. Buka foldernya untuk melihat semua.</div>';
+    if(f.lama)h+='<div class="lama">'+f.lama+' versi lama disembunyikan. Yang tampil hanya file terbaru per item.</div>';
+    return h+'</div></div>'}
+  function isiLaci(l){var h='<div class="intro">'+esc(l.intro)+'</div>';
+    if(l.nLink)h+='<div class="awas">'+l.nLink+' folder atau file di laci ini masih bisa dibuka siapa saja yang punya link. Tombol Tutup link ada di masing-masing.</div>';
+    if(!l.grup.length)return h+'<div class="kosong">Laci ini belum terhubung ke folder Drive.</div>';
+    l.grup.forEach(function(g){h+='<h3 class="gr">'+esc(g.nama)+'</h3>'+g.folder.map(function(f){return folder(f,l.id)}).join('')});return h}
+  function hasilCari(){var q=S.q.toLowerCase(),h='',n=0;
+    D.laci.forEach(function(l){var c='';l.grup.forEach(function(g){g.folder.forEach(function(f){var fx=f.file.filter(function(x){return x.nama.toLowerCase().indexOf(q)>=0}),fm=f.nama.toLowerCase().indexOf(q)>=0;if(!fx.length&&!fm)return;n+=fx.length||1;
+      var k={};for(var p in f)k[p]=f[p];k.file=fm&&!fx.length?f.file:fx;k.lama=0;c+=folder(k,l.id)})});if(c)h+='<h3 class="gr">'+esc(l.nama)+'</h3>'+c});
+    return n?h:'<div class="kosong">Tidak ada file atau folder yang cocok dengan “'+esc(S.q)+'”.</div>'}
+  function isiTim(){var t=D.tim,h='<div class="intro">Halaman berisi file dari laci Siap Kirim yang kamu pilih untuk tim. Isi dan siapa yang bisa membuka, kamu yang menentukan.</div>';
+    h+='<div class="kt"><h2>Siapa yang bisa membuka</h2><div class="mut" style="font-size:13px;margin-bottom:6px">Sekarang: '+esc(t.aksesT)+'</div><form id="f-akses">'+Object.keys(t.pilihan).map(function(k){return'<label class="op"><input type="radio" name="akses" value="'+k+'"'+(t.akses===k?' checked':'')+'><span>'+esc(t.pilihan[k])+'<small>'+TIMK[k]+'</small></span></label>'}).join('')+
+      '<div id="akunW" style="'+(t.akses==='akun'?'':'display:none')+'"><label class="mut" for="f-akun" style="font-size:13px;font-weight:500">Akun Novio yang boleh melihat (pisahkan dengan koma)</label><textarea id="f-akun" maxlength="1500" placeholder="nama@gmail.com, nama2@gmail.com">'+esc(t.akun.join(', '))+'</textarea></div>'+
+      '<div class="gl" aria-live="polite" style="color:#B3261E;font-size:13.5px;min-height:18px"></div><button type="submit" class="bt tb">Simpan</button></form></div>';
+    if(t.belum)h+='<div class="awas">'+t.belum+' item belum tentu bisa dibuka tim, karena izin Drive-nya '+(t.akses==='link'?'belum terbuka untuk link':'hanya untuk yang diundang')+'. Izin Drive tidak diubah oleh menu ini.</div>';
+    h+='<h3 class="gr">Isi halaman tim</h3>';
+    h+=t.item.length?'<div class="fd">'+t.item.map(function(x){return'<div class="fl"><div class="nmw"><div class="nm">'+esc(x.nama)+'</div><div class="mt">'+esc(x.jenisT)+(x.folder?' · '+esc(x.folder):'')+' · '+akses(x)+'</div></div><div class="aks"><button type="button" class="bt tk" data-tim="'+esc(x.id)+'" data-pilih="0">Lepas</button></div></div>'}).join('')+'</div>'
+      :'<div class="kosong">Halaman tim masih kosong. Buka laci Siap Kirim, lalu tekan “+ Halaman tim” di file atau folder yang mau ditampilkan.</div>';
+    if(t.item.length){h+='<div><button type="button" class="bt tb l" data-lihat="1">'+(S.lihat?'Tutup pratinjau':'Lihat seperti tim')+'</button></div>';
+      if(S.lihat)h+='<div class="prev"><div class="hd">Pratinjau halaman tim</div><div style="font-size:20px;font-weight:700">Arsip Novio</div><div class="mut" style="font-size:13.5px">Bahan yang boleh diteruskan. Selalu pakai file dari sini supaya versinya yang terbaru.</div>'+t.item.map(function(x){return'<div class="fl" style="padding:10px 0"><div class="nmw"><div class="nm">'+esc(x.nama)+'</div><div class="mt">'+esc(x.jenisT)+'</div></div><div class="aks">'+tBuka(x.url,'Buka')+tUnduh(x)+'</div></div>'}).join('')+'</div>'}
+    return h}
+  function gambar(){
+    var tabs=D?D.laci.map(function(l){return[l.id,l.nama,l.nFile]}).concat([['tim','Halaman tim',D.tim.item.length]]):[];
+    var sisi='<nav class="sisi" aria-label="Arsip"><a class="merek" href="'+BALIK+'">NOVIO</a><div class="peran">Superadmin · Arsip</div>'+tabs.map(function(t){return'<button type="button" class="bt mn'+(S.laci===t[0]&&!S.q?' on':'')+'" data-laci="'+t[0]+'"><span>'+esc(t[1])+'</span>'+(t[2]?'<em>'+t[2]+'</em>':'')+'</button>'}).join('')+'<a class="bt mn" href="../ruang/" style="margin-top:10px"><span>Ruang kerja ›</span></a><div class="ket">Laci hanya menautkan folder Drive yang ada. File tidak disalin, dan izin Drive hanya berubah saat kamu menekan Tutup link.'+(MODE!=='asli'?' Ruang latihan: isinya contoh, Drive tidak tersentuh.':'')+'</div></nav>';
+    var L=S.laci==='tim'?null:laci(S.laci),jd=S.q?'Hasil pencarian':S.laci==='tim'?'Halaman tim':L?L.nama:'Arsip';
+    var h='<div class="wadah">'+sisi+'<div class="utama"><div class="kep"><div class="atas"><a class="balik" href="'+BALIK+'">‹ Novio</a><span class="mut">Superadmin'+(MODE!=='asli'?' · latihan':'')+'</span></div><h1>'+esc(jd)+'</h1>'+
+      (D?'<input class="cari" type="search" id="cari" placeholder="Cari file atau folder" aria-label="Cari file atau folder" value="'+esc(S.q)+'" maxlength="80"><div class="tab" role="group" aria-label="Laci">'+tabs.map(function(t){return'<button type="button" class="bt'+(S.laci===t[0]&&!S.q?' on':'')+'" data-laci="'+t[0]+'" aria-pressed="'+(S.laci===t[0])+'">'+esc(t[1])+(t[2]?' '+t[2]:'')+'</button>'}).join('')+'</div>':'')+'</div><div class="isi">';
+    if(GL)h+='<div class="galat">'+esc(GL)+'</div>';
+    if(!D)h+=GL?'':'<div class="kosong">Memuat arsip…'+(MODE==='asli'?' Pertama kali bisa sampai satu menit karena semua folder dibaca.':'')+'</div>';
+    else{h+=S.q?hasilCari():S.laci==='tim'?isiTim():isiLaci(L);
+      h+='<div class="kaki">'+(D.jam?'Dimuat '+esc(D.jam)+'. ':'')+'<button class="bt" data-muat="1" style="color:#247248;font-weight:600">Muat ulang</button>'+(MODE!=='asli'?'<br>Ruang latihan: semua file di sini contoh. Buka, unduh, dan tutup link tidak menyentuh Drive.':'')+'</div>'}
+    var c=document.activeElement&&document.activeElement.id==='cari'?document.activeElement.selectionStart:null;
+    document.getElementById('app').innerHTML=h+'</div></div></div>';
+    if(c!==null){var i=document.getElementById('cari');if(i){i.focus();try{i.setSelectionRange(c,c)}catch(e){}}}
+    var fa=document.getElementById('f-akses');if(fa)pasangAkses(fa)}
+  function pasangAkses(f){var w=document.getElementById('akunW');
+    f.addEventListener('change',function(e){if(e.target.name==='akses')w.style.display=e.target.value==='akun'?'':'none'});
+    f.addEventListener('submit',function(e){e.preventDefault();var a=f.querySelector('input[name=akses]:checked'),g=f.querySelector('.gl'),b=f.querySelector('[type=submit]');if(!a){g.textContent='Pilih dulu salah satu.';return}
+      b.disabled=true;b.textContent='Menyimpan…';ubah({aksi:'timAkses',akses:a.value,akun:document.getElementById('f-akun').value}).then(function(){toast('Akses halaman tim tersimpan')},function(x){b.disabled=false;b.textContent='Simpan';g.textContent=x.message})})}
+  function tanyaTutup(id){var m=idx()[id];if(!m)return;var x=m.x,jenis=m.f?'folder':'file',ad=m.f?x.file.filter(function(y){return y.akses==='link'}).length:0,dt=D.tim.akses==='link'&&(x.tim||(m.folder&&m.folder.tim));
+    var l=document.createElement('div');l.className='lembar';
+    l.innerHTML='<div class="kot" role="dialog" aria-modal="true" aria-labelledby="tt-j"><h2 id="tt-j">Tutup link '+jenis+' '+esc(x.nama)+'?</h2><div>Setelah ditutup, orang yang hanya punya link tidak bisa membuka lagi. Yang kamu undang langsung di Drive tetap bisa.</div>'+
+      (ad?'<div class="mut">'+ad+' file di dalamnya punya link terbuka sendiri dan tidak ikut tertutup. Tutup juga satu per satu kalau perlu.</div>':'')+(dt?'<div class="mut">'+(m.f?'Folder':'File')+' ini ada di halaman tim yang dibuka lewat link, jadi tim juga tidak bisa membukanya lagi.</div>':'')+
+      (MODE!=='asli'?'<div class="mut">Ruang latihan: hanya contoh, Drive tidak berubah.</div>':'')+'<div class="aks" style="margin-top:6px"><button type="button" class="bt tb m" data-ya="1">Tutup link</button><button type="button" class="bt tb l" data-batal="1">Batal</button></div></div>';
+    document.body.appendChild(l);var y=l.querySelector('[data-ya]');setTimeout(function(){l.querySelector('[data-batal]').focus()},30);
+    l.addEventListener('click',function(e){if(e.target===l||e.target.dataset.batal){l.remove();return}
+      if(e.target.dataset.ya){y.disabled=true;y.textContent='Menutup…';ubah({aksi:'tutup',id:id}).then(function(){l.remove();toast('Link '+jenis+' ditutup')},function(z){y.disabled=false;y.textContent='Tutup link';toast(z.message)})}});
+    l.addEventListener('keydown',function(e){if(e.key==='Escape')l.remove()})}
+  var tunda;
+  document.addEventListener('input',function(e){if(e.target.id!=='cari')return;clearTimeout(tunda);var v=e.target.value;tunda=setTimeout(function(){S.q=v.trim().slice(0,80);gambar()},200)});
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-laci],[data-buka],[data-salin],[data-contoh],[data-tim],[data-tutup],[data-muat],[data-lihat]');if(!b||b.closest('.lembar'))return;
+    if(b.dataset.laci){S.laci=b.dataset.laci;S.q='';S.lihat=0;gambar();scrollTo(0,0);return}
+    if(b.dataset.buka){S.buka[b.dataset.buka]=!S.buka[b.dataset.buka];gambar();return}
+    if(b.dataset.salin){salin(b.dataset.salin);return}
+    if(b.dataset.contoh){toast('Ruang latihan: ini file contoh, jadi tidak dibuka.');return}
+    if(b.dataset.tutup){tanyaTutup(b.dataset.tutup);return}
+    if(b.dataset.tim){var p=b.dataset.pilih==='1';b.disabled=true;ubah({aksi:'timPilih',id:b.dataset.tim,pilih:p}).then(function(){toast(p?'Masuk halaman tim':'Dilepas dari halaman tim')},function(x){b.disabled=false;toast(x.message)});return}
+    if(b.dataset.lihat){S.lihat=!S.lihat;gambar();return}
+    if(b.dataset.muat){ambil(1)}});
+  gambar();ambil();
+})();
+</script>
+</body>
+</html>
