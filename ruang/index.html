@@ -109,7 +109,7 @@ button{font-family:inherit;color:inherit}
 <script>
 (function(){
   var MODE='asli',ALAMAT='https://script.google.com/macros/s/AKfycby_bXfl4SH5Gk114s5mDhtiL_jIjNon4b_IG8ozKyl172K7hrDyz1BWrXaTgmxnTPpR/exec',BALIK='../pesanan/';
-  var S={tab:'hari',buka:'',view:'tabel',pilih:''},D=null,GL='';
+  var S={tab:'hari',buka:'',view:'tabel',pilih:''},D=null,GL='';(function(){var t=/tab=(\w+)/.exec(location.hash);if(t&&['hari','inbox','proyek','tunggu','putus','review'].indexOf(t[1])>=0)S.tab=t[1]})();
   var TAB=[['hari','Hari ini'],['inbox','Inbox'],['proyek','Proyek'],['tunggu','Menunggu'],['putus','Keputusan'],['review','Review']];
   var INTRO={hari:'Tiga sampai lima tugas utama. Yang lain tetap di Proyek supaya hari ini tidak penuh.',inbox:'Semua yang kamu ceritakan dan belum dipilah, dengan usul mau jadi tugas, keputusan, atau diarsip.',proyek:'Proyek berjalan dengan progresnya. Ketuk untuk melihat tugas yang tersisa.',tunggu:'Yang bolanya ada di orang lain, termasuk tugas yang kamu delegasikan.',putus:'Keputusan dengan tanggal dan siapa yang memutuskan, supaya tidak dibahas ulang.',review:'Diisi tiap Jumat: yang selesai, yang molor dan sebabnya, dan fokus minggu depan.'};
   var KOSONG={hari:'Belum ada fokus hari ini. Ceritakan ke Claude apa yang mau kamu selesaikan hari ini.',inbox:'Inbox kosong.',proyek:'Belum ada proyek berjalan di Operational Review.',tunggu:'Tidak ada yang sedang ditunggu.',putus:'Belum ada keputusan yang dicatat.',review:'Review mingguan belum diisi. Claude mengisinya tiap Jumat.'};
