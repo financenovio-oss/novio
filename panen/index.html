@@ -38,9 +38,9 @@
   if(location.hash)history.replaceState(null,'',location.pathname);
   /* Hak akses dibaca ulang dari server tiap 6 jam, jadi menu ikut berubah kalau kolom aksesnya diubah. Server tetap yang memutuskan. */
   var tanya=0;
-  function cekAkses(nama){var h=baca('novio_akses');if(tanya||!nama||(h&&h.nama===nama&&Date.now()-h.t<216e5))return;var o=baca('pesanan_token');if(o&&o.peran==='SPV')return;tanya=1;
-    fetch('https://script.google.com/macros/s/AKfycby_bXfl4SH5Gk114s5mDhtiL_jIjNon4b_IG8ozKyl172K7hrDyz1BWrXaTgmxnTPpR/exec',{method:'POST',credentials:'omit',cache:'no-store',body:JSON.stringify(LAIN==='panen'?{fn:'getDaftarMasuk',arg:[]}:{fn:'api',arg:['daftarNama','',{}]})}).then(function(r){return r.json()}).then(function(d){if(!d.ok)return;var l=d.hasil;if(LAIN==='pesanan'){l=JSON.parse(l);if(!l.ok)return;l=l.data}
-      var v={nama:nama,t:Date.now()};v[INI]=true;v[LAIN]=l.some(function(x){return x.nama===nama});tulis('novio_akses',v)}).catch(function(){})}
+  function cekAkses(nama){var h=baca('novio_akses2');if(tanya||!nama||(h&&h.nama===nama&&Date.now()-h.t<216e5))return;var o=baca('pesanan_token');if(o&&o.peran==='SPV')return;tanya=1;
+    fetch('https://script.google.com/macros/s/AKfycby_bXfl4SH5Gk114s5mDhtiL_jIjNon4b_IG8ozKyl172K7hrDyz1BWrXaTgmxnTPpR/exec',{method:'POST',credentials:'omit',cache:'no-store',body:JSON.stringify(LAIN==='panen'?{fn:'getDaftarMasuk',arg:[{nama:nama}]}:{fn:'api',arg:['daftarNama','',{nama:nama}]})}).then(function(r){return r.json()}).then(function(d){if(!d.ok)return;var l=d.hasil;if(LAIN==='pesanan'){l=JSON.parse(l);if(!l.ok)return;l=l.data}
+      var v={nama:nama,t:Date.now()};v[INI]=true;v[LAIN]=l.some(function(x){return x.nama===nama});tulis('novio_akses2',v)}).catch(function(){})}
   var N=window.NOVIO={
     /* dipanggil aplikasi ini setiap menunya digambar */
     catat:function(nama,menu){var v={nama:nama,menu:menu};if(JSON.stringify(baca('novio_menu_'+INI))!==JSON.stringify(v))tulis('novio_menu_'+INI,v);if(baca('novio_terakhir')!==INI)tulis('novio_terakhir',INI);cekAkses(nama)},
@@ -49,13 +49,13 @@
     gantiPin:function(n){location.href='../#ganti=1&app='+INI+'&nama='+encodeURIComponent(n)},
     keluar:function(p,sengaja){var s=baca('panen_sesi');
       if(s)try{fetch(INI==='panen'?'https://script.google.com/macros/s/AKfycbzfmhcG3rf7E_aRG1vW4I7Xr_9wPyP-5KDvKUO3MgYOLOwmE9SNbKGwYxRR6L6_1Pc/exec':'https://script.google.com/macros/s/AKfycby_bXfl4SH5Gk114s5mDhtiL_jIjNon4b_IG8ozKyl172K7hrDyz1BWrXaTgmxnTPpR/exec',{method:'POST',credentials:'omit',keepalive:true,body:JSON.stringify({fn:'keluar',arg:[{sesi:s}]})}).catch(function(){})}catch(e){}
-      ['pesanan_token','pesanan_master','pesanan_salinan','panen_sesi','panen_super','panen_spv','panen_nama','panen_dataTerakhir','novio_menu_pesanan','novio_menu_panen','novio_akses'].concat(sengaja?['panen_jalan']:[]).forEach(function(k){tulis(k,null)});tamu='';N.masuk(p)},
+      ['pesanan_token','pesanan_master','pesanan_salinan','panen_sesi','panen_super','panen_spv','panen_nama','panen_dataTerakhir','novio_menu_pesanan','novio_menu_panen','novio_akses2'].concat(sengaja?['panen_jalan']:[]).forEach(function(k){tulis(k,null)});tamu='';N.masuk(p)},
     awal:function(){var a=awal;awal='';return a},
     minta:function(){return minta},
     /* true = sesi yang tersimpan milik orang lain, jadi minta masuk dulu */
     beda:function(nama){return !!minta&&!sama(minta,nama)},sudah:function(){minta=''},
     /* menu dari aplikasi satunya untuk orang ini. atasan = perannya memang membawahi kedua bagian */
-    menu:function(nama,atasan,penuh){var h=baca('novio_akses'),pim=atasan;h=h&&h.nama===nama?h:null;if(h&&!penuh){if(!h[LAIN])return[];atasan=true}
+    menu:function(nama,atasan,penuh){var h=baca('novio_akses2'),pim=atasan;h=h&&h.nama===nama?h:null;if(h&&!penuh){if(!h[LAIN])return[];atasan=true}
       var m=baca('novio_menu_'+LAIN),ada=lainMasuk()&&m&&sama(m.nama,nama);if(ada)return m.menu;
       if((penuh||atasan)&&LAIN==='panen')return[['panen','Panen','Kebun – Panen'],['taksasi','Taksasi',''],['rekapPanen','Rekap panen','']].concat(penuh||pim?[['spv','Dashboard','']]:[]);
       return atasan?(LAIN==='panen'?[['panen','Panen','Kebun – Panen']]:[['','Pesanan dan packing','Pesanan']]):[]},
@@ -643,13 +643,14 @@ async function masukSuper(){
 }
 function sesiHabis(){
   if (window.NOVIO && simpan.get('super') && NOVIO.bisaSuper() && Date.now()-superCoba > 60000){ simpan.hapus('sesi'); return masukSuper(); }
-  if (window.NOVIO) return NOVIO.keluar('PIN atau aksesmu berubah. Pilih nama lalu masuk lagi.');
+  if (window.NOVIO) return NOVIO.keluar('PIN atau aksesmu berubah. Masukkan PIN lagi.');
   simpan.hapus('super');
   simpan.hapus('dataTerakhir'); simpan.hapus('sesi'); simpan.hapus('spv'); tundaRender = false; data = null; dataTk = null; dataRekap = null;
   tutupLembar(); toast('Silakan masuk lagi dengan email kamu.'); layarMasuk();
 }
 async function layarMasuk(langkah, pilih){
   if (window.NOVIO) return NOVIO.masuk(); // satu pintu masuk untuk Pesanan dan Panen
+  if (!DEMO){ $('#app').innerHTML = '<div class="layar"><h1>Alamatnya pindah</h1><p>Buka aplikasi Novio lewat alamat baru, lalu masuk dengan PIN.</p><a class="utama" style="display:grid;place-items:center;text-decoration:none" target="_top" href="https://financenovio-oss.github.io/novio/">Buka Novio</a></div>'; return; }
   if (langkah === 'pin'){
     $('#app').innerHTML = pitaDemo() +
       '<div class="layar"><button class="tautan" id="kembaliNama">‹ Bukan '+esc(pilih)+'</button>'+
@@ -857,7 +858,7 @@ function pasangUmum(){
     setTimeout(()=>{ if (!b.isConnected || !data) return; delete b.dataset.yakin; b.textContent = 'Keluar dari HP ini'; }, 3000);
   };
   const gp = $('#gantiPin'); if (gp) gp.onclick = ()=> NOVIO.gantiPin(pemilikPin());
-  const go = $('#gantiOrang'); if (go) go.onclick = ()=> layarPilihNama();
+  const go = $('#gantiOrang'); if (go) go.onclick = ()=> window.NOVIO && !simpan.get('super') ? NOVIO.keluar('Masukkan PIN orang yang mau mencatat.') : layarPilihNama();
   const pb = $('#perbaruiData'); if (pb) pb.onclick = ()=>{ tandaSegar(true); muat(true); };
   const ks = $('#keSpv'); if (ks) ks.onclick = ()=> bukaSpv();
 }
@@ -1607,7 +1608,7 @@ function renderTim(){
   const punya = o=> o.adaPin!==undefined ? o.adaPin : !!o.pin, tanpaEmail = t.filter(o=>o.aktif && !punya(o)).length;
   $('#app').innerHTML = kepalaSpv()+
     '<div class="progres"><b>'+t.filter(o=>o.aktif).length+' orang aktif'+(tanpaEmail?' · '+tanpaEmail+' belum punya PIN':'')+'</b>'+
-      '<div class="sub">Orang masuk dengan nama dan PIN. Yang belum punya PIN tetap bisa dicatatkan rekan lewat Ganti orang. PIN dan peran hanya diatur Pak Feri.</div></div>'+
+      '<div class="sub">Orang masuk dengan PIN masing-masing. Yang belum punya PIN belum bisa mencatat. PIN dan peran hanya diatur Pak Feri.</div></div>'+
     '<div class="kecil">Anggota tim</div><div class="grup">'+t.map(o=>'<button class="baris" data-baris="'+o.baris+'"><div class="isi">'+
       '<div class="n">'+esc(o.nama)+(o.spv?'<span class="lencana">'+esc(o.peran||'SPV')+'</span>':'')+(o.aktif?'':'<span class="lencana off">Nonaktif</span>')+'</div>'+
       '<div class="s">'+(punya(o)? 'Sudah punya PIN' : '<span style="color:var(--merah)">Belum ada PIN, belum bisa masuk sendiri</span>')+' · '+esc(o.kebun||'–')+(o.email?' · '+esc(o.email):'')+'</div></div>'+IK.kanan+'</button>').join('')+'</div>'+
@@ -1628,7 +1629,7 @@ function formOrang(o){
       '<label for="oKebun">Kebun utama</label><select id="oKebun">'+timData.kebun.map(k=>'<option'+(o&&o.kebun===k?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select>'+
       (baru? '' : '<label for="oAktif">Status</label><select id="oAktif"><option value="1"'+(o.aktif?' selected':'')+'>Aktif</option><option value="0"'+(o.aktif?'':' selected')+'>Nonaktif (tidak bisa masuk)</option></select>')+
     '</div>'+
-    '<div class="info">'+IK.info+'<span>'+(baru?'Setelah disimpan, namanya bisa dipilih lewat Ganti orang. Supaya bisa masuk sendiri, minta Pak Feri mengisi PIN-nya.':'Menonaktifkan orang membuat HP-nya keluar paling lambat beberapa menit kemudian.')+'</span></div>'+
+    '<div class="info">'+IK.info+'<span>'+(baru?'Setelah disimpan, minta Pak Feri mengisi PIN-nya supaya ia bisa masuk.':'Menonaktifkan orang membuat HP-nya keluar paling lambat beberapa menit kemudian.')+'</span></div>'+
     '<button class="utama" id="oSimpan">'+(baru?'Daftarkan':'Simpan perubahan')+'</button>';
   $('#tirai').style.display = 'block'; $('#tirai').onclick = tutupLembar;
   requestAnimationFrame(()=>$('#lembar').classList.add('buka'));
@@ -1656,7 +1657,7 @@ else if (window.NOVIO && sesi() && NOVIO.beda(pemilikPin())) layarMasuk(); else 
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='49ebcfa75c',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='0ecd3dc101',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
