@@ -1,5 +1,5 @@
 // Selalu mengambil tampilan terbaru dulu. Kalau sinyal hilang, pakai yang tersimpan. Data pesanan dan panen tidak pernah disimpan di sini.
-const K='novio-lc-pengajuan-865d047d3d';
+const K='novio-lc-pengajuan-2b25087d2e';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(K).then(c=>c.addAll(['./','ikon-192.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(a=>Promise.all(a.filter(k=>k.startsWith('novio-lc-pengajuan-')&&k!==K).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
