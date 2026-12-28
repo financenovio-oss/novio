@@ -440,7 +440,7 @@ function layarMasuk(){if(window.NOVIO){NOVIO.masuk();return}app.innerHTML='<div 
 /* ---------- kerangka ---------- */
 function gambar(){daftarLipat.k=[];var ny=($('nav.bawah')||{}).scrollTop||0;
   var cs=csk(),jn=perluInfo().length+(cs?komTerbuka().length:0),kn=daftarKendala().length,sisa=pny(lingkup('')).filter(blm).length;
-  var n=[['hari','Hari ini',(cs?jn:0)+kn]],dua=cs&&prodk();if(cs)n.push(['kabar','Kabar',0,dua?'F&A – CS':''],['pesan','Pesanan',0],['rekap','Rekap',0],['kom','Komplain',0]);if(prodk())n.push(['pack','Packing',0,dua?'Produksi – Packing':''],['terima','Terima',tungguTerima()],['dingin','Cold room',0]);n.push(['label','Label',0]);if(!cs)n=[n[1],n[2],n[4],n[0],n[3]];if(spv())n.push(['ring','Ringkasan',0,dua?'Kedua bagian':'']);if(window.NOVIO&&NOVIO.boleh){var nb=n.filter(function(x){return NOVIO.boleh('pesanan/'+x[0])});if(nb.length)n=nb}
+  var n=[['hari','Hari ini',(cs?jn:0)+kn]],dua=cs&&prodk();if(cs)n.push(['kabar','Kabar',0,dua?'F&A – CS':''],['pesan','Pesanan',0],['rekap','Rekap',0],['kom','Komplain',0]);if(prodk())n.push(['pack','Packing',0,dua?'Produksi – Packing':''],['terima','Terima',tungguTerima()],['dingin','Cold room',0]);n.push(['label','Label',0]);if(!cs)n=[n[1],n[2],n[4],n[0],n[3]];if(spv())n.splice(n.map(function(x){return x[0]}).indexOf('hari')+1,0,['ring','Ringkasan',0,'']);if(window.NOVIO&&NOVIO.boleh){var nb=n.filter(function(x){return NOVIO.boleh('pesanan/'+x[0])});if(nb.length)n=nb}
   var kebun=0;if(window.NOVIO){NOVIO.catat(orang.nama,n.map(function(x,i){return[x[0],x[1],x[3]||(i?'':'Pesanan')]}));NOVIO.menu(orang.nama,/^SPV( Produksi)?$/.test(orang.peran),orang.peran==='SPV').forEach(function(x){kebun=1;IK['p:'+x[0]]=NOVIO.ikon[x[0]]||NOVIO.ikon.rekap;n.push(['p:'+x[0],x[1],0,x[2]])})}
   if(S.tab!=='baru'&&!n.some(function(x){return x[0]===S.tab}))S.tab=n[0][0];
   if(window.NOVIO&&NOVIO.urut)n=NOVIO.urut(n);
@@ -1060,7 +1060,7 @@ mulai();setInterval(segarkan,60000);
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='7276852dc2',N='Novio Latihan',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='a70674d694',N='Novio Latihan',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
