@@ -95,14 +95,20 @@ textarea{font-size:15px;width:100%;border:1px solid #DCDCE1;border-radius:12px;p
   function idx(){var m={};if(D)D.laci.forEach(function(l){l.grup.forEach(function(g){g.folder.forEach(function(f){m[f.id]={x:f,laci:l.id,f:1};f.file.forEach(function(x){m[x.id]={x:x,laci:l.id,f:0,folder:f}})})})});return m}
   function akses(x){return'<span class="titik '+esc(x.aksesW)+'"></span>'+esc(x.aksesT)}
   /* ---------- server ---------- */
-  function minta(fn,isi){
-    if(MODE==='asli'){var o=baca('pesanan_token');if(!o||!o.token||o.peran!=='SPV')return Promise.reject(new Error('Menu ini khusus superadmin. Masuk dulu di aplikasi Novio sebagai superadmin.'));
-      return fetch(ALAMAT,{method:'POST',credentials:'omit',cache:'no-store',body:JSON.stringify({fn:'api',arg:[fn,o.token,isi||{}]})}).then(function(r){return r.json()}).then(function(d){if(!d.ok)throw new Error(d.pesan);var r=JSON.parse(d.hasil);if(!r.ok)throw new Error(r.pesan);return r.data})}
+  /* asli: superadmin aplikasi Novio meminta tiket sekali pakai ke Pesanan, lalu server Learning Center (yang punya izin Drive) memberi sesi Arsip 12 jam.
+     latihan: sesi superadmin ruang latihan. */
+  var PESANAN='__ALAMAT_PESANAN__';
+  function post(u,b){return fetch(u,{method:'POST',credentials:'omit',cache:'no-store',body:JSON.stringify(b)}).then(function(r){return r.json().catch(function(){throw new Error(MODE==='asli'&&u===ALAMAT?'Server Arsip belum diberi izin Google oleh pemilik. Pak Feri perlu menjalankan izinkanArsip sekali di Apps Script Learning Center.':'Server menjawab dengan halaman, bukan data. Coba lagi sebentar.')})}).then(function(d){if(!d.ok)throw new Error(d.pesan);return d.hasil})}
+  function sesiAsli(){var x=baca('novio_arsip_sesi');if(x&&x.sesi&&x.habis>Date.now()+6e4)return Promise.resolve(x.sesi);
+    var o=baca('pesanan_token');if(!o||!o.token||o.peran!=='SPV')return Promise.reject(new Error('Menu ini khusus superadmin. Masuk dulu di aplikasi Novio sebagai superadmin.'));
+    return post(PESANAN,{fn:'api',arg:['tiketArsip',o.token,{}]}).then(function(t){t=JSON.parse(t);if(!t.ok)throw new Error(t.pesan);return post(ALAMAT,{fn:'masukArsip',arg:[{tiket:t.data.tiket}]}).catch(function(e){if(e instanceof TypeError)throw new Error('Server Arsip belum bisa dihubungi. Kemungkinan besar belum diberi izin Google oleh pemilik: jalankan izinkanArsip sekali di Apps Script Learning Center.');throw e})})
+      .then(function(h){try{localStorage.setItem('novio_arsip_sesi',JSON.stringify({sesi:h.sesi,habis:h.habis}))}catch(e){}return h.sesi})}
+  function minta(fn,isi,ulang){
+    if(MODE==='asli')return sesiAsli().then(function(se){var p=isi||{};delete p.token;p.sesi=se;return post(ALAMAT,{fn:fn,arg:[p]})}).catch(function(e){if(/SESI_ARSIP_HABIS/.test(e.message)&&!ulang){try{localStorage.removeItem('novio_arsip_sesi')}catch(x){}return minta(fn,isi,1)}throw e});
     var s=baca('novio_saya');if(!s||!s.token||!s.super)return Promise.reject(new Error('Menu ini khusus superadmin. Masuk dulu di ruang latihan sebagai superadmin.'));
-    var p=isi||{};p.token=s.token;
-    return fetch(ALAMAT+'?app=pusat',{method:'POST',credentials:'omit',cache:'no-store',body:JSON.stringify({fn:fn,arg:[p]})}).then(function(r){return r.json()}).then(function(d){if(!d.ok)throw new Error(d.pesan);return d.hasil})}
+    var p=isi||{};p.token=s.token;return post(ALAMAT+'?app=pusat',{fn:fn,arg:[p]})}
   function pesanGL(e){return/fetch|network|load/i.test(e.message)?'Sinyal terputus. Coba lagi sebentar.':e.message}
-  function ambil(){minta('arsip',{segar:1}).then(function(d){D=d;GL='';gambar()},function(e){GL=pesanGL(e);gambar()})}
+  function ambil(segar){minta('arsip',{segar:!!segar}).then(function(d){D=d;GL='';gambar()},function(e){GL=pesanGL(e);gambar()})}
   var sibuk=0;
   function ubah(isi){if(sibuk)return Promise.reject(new Error('Tunggu sebentar.'));sibuk=1;
     return minta('arsipUbah',isi).then(function(d){sibuk=0;D=d;gambar();return d},function(e){sibuk=0;throw new Error(pesanGL(e))})}
@@ -113,16 +119,17 @@ textarea{font-size:15px;width:100%;border:1px solid #DCDCE1;border-radius:12px;p
   /* ---------- potongan tampilan ---------- */
   function tBuka(u,t){return MODE==='asli'?'<a class="tk u" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+t+'</a>':'<button type="button" class="bt tk u" data-contoh="1">'+t+'</button>'}
   function tUnduh(x){return(x.unduh||[]).map(function(u){var t='Unduh'+(u[0]?' '+u[0]:'');return MODE==='asli'?'<a class="tk" href="'+esc(u[1])+'" target="_blank" rel="noopener noreferrer">'+esc(t)+'</a>':'<button type="button" class="bt tk" data-contoh="1">'+esc(t)+'</button>'}).join('')}
-  function tTim(x,lc){if(lc!=='siap')return'';return'<button type="button" class="bt tk'+(x.tim?' on':'')+'" data-tim="'+esc(x.id)+'" data-pilih="'+(x.tim?0:1)+'" aria-pressed="'+!!x.tim+'">'+(x.tim?'✓ Di halaman tim':'+ Halaman tim')+'</button>'}
-  function tTutup(x){return x.akses==='link'?'<button type="button" class="bt tk bh" data-tutup="'+esc(x.id)+'">Tutup link</button>':''}
-  function baris(x,lc){return'<div class="fl"><div class="nmw"><div class="nm">'+esc(x.nama)+'</div><div class="mt"><span class="hpS">'+esc(x.jenisT)+(x.ubahT?' · '+esc(x.ubahT):'')+' ·</span><span class="hpS" style="display:inline-flex;gap:6px;align-items:center">'+akses(x)+'</span>'+(x.folderNama&&S.q?'<span>'+esc(x.folderNama)+'</span>':'')+'</div></div><div class="kj">'+esc(x.jenisT)+'</div><div class="ku">'+esc(x.ubahT)+'</div><div class="ka">'+akses(x)+'</div>'+
+  function tTim(x,lc){if(lc!=='siap'||x.kumpulan)return'';return'<button type="button" class="bt tk'+(x.tim?' on':'')+'" data-tim="'+esc(x.id)+'" data-pilih="'+(x.tim?0:1)+'" aria-pressed="'+!!x.tim+'">'+(x.tim?'✓ Di halaman tim':'+ Halaman tim')+'</button>'}
+  function tTutup(x){return x.akses==='link'&&!x.kumpulan?'<button type="button" class="bt tk bh" data-tutup="'+esc(x.id)+'">Tutup link</button>':''}
+  function baris(x,lc){return'<div class="fl"><div class="nmw"><div class="nm">'+esc(x.nama)+'</div><div class="mt"><span class="hpS">'+esc(x.jenisT)+(x.ubahT?' · '+esc(x.ubahT):'')+' ·</span><span class="hpS" style="display:inline-flex;gap:6px;align-items:center">'+akses(x)+'</span>'+(x.sub?'<span>di '+esc(x.sub)+'</span>':'')+(x.folderNama&&S.q?'<span>'+esc(x.folderNama)+'</span>':'')+'</div></div><div class="kj">'+esc(x.jenisT)+'</div><div class="ku">'+esc(x.ubahT)+'</div><div class="ka">'+akses(x)+'</div>'+
     '<div class="aks">'+tBuka(x.url,'Buka')+'<button type="button" class="bt tk" data-salin="'+esc(x.url)+'">Salin link</button>'+tUnduh(x)+tTim(x,lc)+tTutup(x)+'</div></div>'}
   function folder(f,lc){var b=S.buka[f.id]||S.q,nl=f.file.filter(function(x){return x.akses==='link'}).length;
-    var h='<div class="fd"><button type="button" class="bt fdh" data-buka="'+esc(f.id)+'" aria-expanded="'+!!b+'">'+IKF+'<div style="min-width:0"><div class="jd">'+esc(f.nama)+'</div><div class="sb">'+f.file.length+' file · '+akses(f)+(f.tim?' · di halaman tim':'')+'</div></div><span class="tanda" aria-hidden="true">'+(b?'−':'+')+'</span></button>';
+    var h='<div class="fd"><button type="button" class="bt fdh" data-buka="'+esc(f.id)+'" aria-expanded="'+!!b+'">'+IKF+'<div style="min-width:0"><div class="jd">'+esc(f.nama)+'</div><div class="sb">'+(f.file.length+f.lebih)+' file · '+(f.kumpulan?'file lepas':akses(f))+(f.tim?' · di halaman tim':'')+'</div></div><span class="tanda" aria-hidden="true">'+(b?'−':'+')+'</span></button>';
     if(!b)return h+'</div>';
-    h+='<div class="fdb"><div class="fa aks">'+tBuka(f.url,'Buka folder')+'<button type="button" class="bt tk" data-salin="'+esc(f.url)+'">Salin link folder</button>'+tTim(f,lc)+tTutup(f)+'</div>';
-    if(f.akses!=='link'&&nl)h+='<div class="lama">Folder ini tertutup, tapi '+nl+' file di dalamnya masih punya link terbuka sendiri.</div>';
+    h+='<div class="fdb"><div class="fa aks">'+tBuka(f.url,f.kumpulan?'Buka folder asal':'Buka folder')+(f.kumpulan?'':'<button type="button" class="bt tk" data-salin="'+esc(f.url)+'">Salin link folder</button>')+tTim(f,lc)+tTutup(f)+'</div>';
+    if(!f.kumpulan&&f.akses!=='link'&&nl)h+='<div class="lama">Folder ini tertutup, tapi '+nl+' file di dalamnya masih punya link terbuka sendiri.</div>';
     h+=f.file.length?'<div class="kolom"><span>Nama</span><span class="kj">Jenis</span><span class="ku">Diubah</span><span class="ka">Siapa bisa buka</span><span class="kz"></span></div>'+f.file.map(function(x){return baris(x,lc)}).join(''):'<div class="lama">Folder ini masih kosong.</div>';
+    if(f.lebih)h+='<div class="lama">'+f.lebih+' file lain tidak ditampilkan. Buka foldernya untuk melihat semua.</div>';
     if(f.lama)h+='<div class="lama">'+f.lama+' versi lama disembunyikan. Yang tampil hanya file terbaru per item.</div>';
     return h+'</div></div>'}
   function isiLaci(l){var h='<div class="intro">'+esc(l.intro)+'</div>';
@@ -137,7 +144,7 @@ textarea{font-size:15px;width:100%;border:1px solid #DCDCE1;border-radius:12px;p
     h+='<div class="kt"><h2>Siapa yang bisa membuka</h2><div class="mut" style="font-size:13px;margin-bottom:6px">Sekarang: '+esc(t.aksesT)+'</div><form id="f-akses">'+Object.keys(t.pilihan).map(function(k){return'<label class="op"><input type="radio" name="akses" value="'+k+'"'+(t.akses===k?' checked':'')+'><span>'+esc(t.pilihan[k])+'<small>'+TIMK[k]+'</small></span></label>'}).join('')+
       '<div id="akunW" style="'+(t.akses==='akun'?'':'display:none')+'"><label class="mut" for="f-akun" style="font-size:13px;font-weight:500">Akun Novio yang boleh melihat (pisahkan dengan koma)</label><textarea id="f-akun" maxlength="1500" placeholder="nama@gmail.com, nama2@gmail.com">'+esc(t.akun.join(', '))+'</textarea></div>'+
       '<div class="gl" aria-live="polite" style="color:#B3261E;font-size:13.5px;min-height:18px"></div><button type="submit" class="bt tb">Simpan</button></form></div>';
-    if(t.belum)h+='<div class="awas">'+t.belum+' item belum tentu bisa dibuka tim, karena izin Drive-nya '+(t.akses==='link'?'belum terbuka untuk link':'hanya untukmu')+'. Izin Drive tidak diubah oleh menu ini.</div>';
+    if(t.belum)h+='<div class="awas">'+t.belum+' item belum tentu bisa dibuka tim, karena izin Drive-nya '+(t.akses==='link'?'belum terbuka untuk link':'hanya untuk yang diundang')+'. Izin Drive tidak diubah oleh menu ini.</div>';
     h+='<h3 class="gr">Isi halaman tim</h3>';
     h+=t.item.length?'<div class="fd">'+t.item.map(function(x){return'<div class="fl"><div class="nmw"><div class="nm">'+esc(x.nama)+'</div><div class="mt">'+esc(x.jenisT)+(x.folder?' · '+esc(x.folder):'')+' · '+akses(x)+'</div></div><div class="aks"><button type="button" class="bt tk" data-tim="'+esc(x.id)+'" data-pilih="0">Lepas</button></div></div>'}).join('')+'</div>'
       :'<div class="kosong">Halaman tim masih kosong. Buka laci Siap Kirim, lalu tekan “+ Halaman tim” di file atau folder yang mau ditampilkan.</div>';
@@ -151,7 +158,7 @@ textarea{font-size:15px;width:100%;border:1px solid #DCDCE1;border-radius:12px;p
     var h='<div class="wadah">'+sisi+'<div class="utama"><div class="kep"><div class="atas"><a class="balik" href="'+BALIK+'">‹ Novio</a><span class="mut">Superadmin'+(MODE!=='asli'?' · latihan':'')+'</span></div><h1>'+esc(jd)+'</h1>'+
       (D?'<input class="cari" type="search" id="cari" placeholder="Cari file atau folder" aria-label="Cari file atau folder" value="'+esc(S.q)+'" maxlength="80"><div class="tab" role="group" aria-label="Laci">'+tabs.map(function(t){return'<button type="button" class="bt'+(S.laci===t[0]&&!S.q?' on':'')+'" data-laci="'+t[0]+'" aria-pressed="'+(S.laci===t[0])+'">'+esc(t[1])+(t[2]?' '+t[2]:'')+'</button>'}).join('')+'</div>':'')+'</div><div class="isi">';
     if(GL)h+='<div class="galat">'+esc(GL)+'</div>';
-    if(!D)h+=GL?'':'<div class="kosong">Memuat arsip…</div>';
+    if(!D)h+=GL?'':'<div class="kosong">Memuat arsip…'+(MODE==='asli'?' Pertama kali bisa sampai satu menit karena semua folder dibaca.':'')+'</div>';
     else{h+=S.q?hasilCari():S.laci==='tim'?isiTim():isiLaci(L);
       h+='<div class="kaki">'+(D.jam?'Dimuat '+esc(D.jam)+'. ':'')+'<button class="bt" data-muat="1" style="color:#247248;font-weight:600">Muat ulang</button>'+(MODE!=='asli'?'<br>Ruang latihan: semua file di sini contoh. Buka, unduh, dan tutup link tidak menyentuh Drive.':'')+'</div>'}
     var c=document.activeElement&&document.activeElement.id==='cari'?document.activeElement.selectionStart:null;
@@ -181,7 +188,7 @@ textarea{font-size:15px;width:100%;border:1px solid #DCDCE1;border-radius:12px;p
     if(b.dataset.tutup){tanyaTutup(b.dataset.tutup);return}
     if(b.dataset.tim){var p=b.dataset.pilih==='1';b.disabled=true;ubah({aksi:'timPilih',id:b.dataset.tim,pilih:p}).then(function(){toast(p?'Masuk halaman tim':'Dilepas dari halaman tim')},function(x){b.disabled=false;toast(x.message)});return}
     if(b.dataset.lihat){S.lihat=!S.lihat;gambar();return}
-    if(b.dataset.muat){ambil()}});
+    if(b.dataset.muat){ambil(1)}});
   gambar();ambil();
 })();
 </script>
