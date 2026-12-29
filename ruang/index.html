@@ -22,6 +22,7 @@ button{font-family:inherit;color:inherit}
 .kep h1{margin:4px 0 12px;font-size:30px;font-weight:700;letter-spacing:-.02em}
 .balik{display:inline-flex;align-items:center;gap:4px;min-height:36px;color:#247248;font-weight:600}
 .tab{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}.tab::-webkit-scrollbar{display:none}
+.ikm{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#6B7A80}.on>.ikm{color:inherit}.tab .bt .ikm{width:16px;height:16px;margin-right:6px}
 .tab .bt{flex:none;min-height:36px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:500;background:#EBEBF0;display:inline-flex;align-items:center}
 .tab .bt.on{background:#247248;color:#fff;font-weight:600}
 .isi{flex:1;padding:14px 18px 40px;display:flex;flex-direction:column;gap:10px}
@@ -114,7 +115,8 @@ button{font-family:inherit;color:inherit}
   var INTRO={hari:'Tiga sampai lima tugas utama. Yang lain tetap di Proyek supaya hari ini tidak penuh.',inbox:'Semua yang kamu ceritakan dan belum dipilah, dengan usul mau jadi tugas, keputusan, atau diarsip.',proyek:'Proyek berjalan dengan progresnya. Ketuk untuk melihat tugas yang tersisa.',tunggu:'Yang bolanya ada di orang lain, termasuk tugas yang kamu delegasikan.',putus:'Keputusan dengan tanggal dan siapa yang memutuskan, supaya tidak dibahas ulang.',review:'Diisi tiap Jumat: yang selesai, yang molor dan sebabnya, dan fokus minggu depan.'};
   var KOSONG={hari:'Belum ada fokus hari ini. Ceritakan ke Claude apa yang mau kamu selesaikan hari ini.',inbox:'Inbox kosong.',proyek:'Belum ada proyek berjalan di Operational Review.',tunggu:'Tidak ada yang sedang ditunggu.',putus:'Belum ada keputusan yang dicatat.',review:'Review mingguan belum diisi. Claude mengisinya tiap Jumat.'};
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
-  function baca(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+  /* simpanan ruang latihan memakai awalan sendiri (awal.js) */function baca(k){try{return JSON.parse(localStorage.getItem((MODE==='asli'?'':'latihan_')+k))}catch(e){return null}}
+  var IKM={hari:'M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4',inbox:'M22 12h-6l-2 3h-4l-2-3H2M5.450 5.110 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.450-6.890A2 2 0 0 0 16.760 4H7.240a2 2 0 0 0-1.790 1.110z',proyek:'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2M8 10v4M12 10v2M16 10v6',tunggu:'M12 6v6l4 2M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0',putus:'M20 6 9 17l-5-5',review:'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2',semua:'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M8 18v-1M12 18v-6M16 18v-3'};function ikM(k){return IKM[k]?'<svg class="ikm" viewBox="0 0 24 24" aria-hidden="true"><path d="'+IKM[k]+'"/></svg>':''}
   function daftar(t){if(!D)return[];return{hari:D.hariIni,inbox:D.inbox,proyek:D.proyek,tunggu:D.menunggu,putus:D.keputusan,review:D.review}[t]||[]}
   function semua(){var m={};if(!D)return m;TAB.forEach(function(t){daftar(t[0]).forEach(function(x){m[t[0]+':'+x.id]=x})});D.tabel.forEach(function(x){m['tabel:'+x.id]=x});D.kanban.forEach(function(k){k.kartu.forEach(function(x){m['tabel:'+x.id]=x})});return m}
   function lampiran(u){return/^https:\/\/\S+$/.test(u||'')?'<a class="lk" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Buka lampiran</a>':''}
@@ -158,7 +160,7 @@ button{font-family:inherit;color:inherit}
         .then(function(){l.remove();toast(jenis==='proyek'?'Proyek tersimpan':'Subtugas tersimpan')},function(x){b.disabled=false;b.textContent='Simpan';g.textContent=x.message})})}
   /* ---------- HP ---------- */
   function hp(){
-    var tb=TAB.map(function(t){var n=daftar(t[0]).length;return'<button class="bt'+(S.tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+(n&&t[0]!=='putus'&&t[0]!=='review'?' '+n:'')+'</button>'}).join('');
+    var tb=TAB.map(function(t){var n=daftar(t[0]).length;return'<button class="bt'+(S.tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+ikM(t[0])+t[1]+(n&&t[0]!=='putus'&&t[0]!=='review'?' '+n:'')+'</button>'}).join('');
     var h='<div class="hp"><div class="kep"><div class="atas"><a class="balik" href="'+BALIK+'">‹ Novio</a><span class="mut">Superadmin'+(D?' · '+esc(D.hariT):'')+'</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1>Ruang kerja</h1>'+(D?'<button type="button" class="bt tb" data-form="proyek">+ Proyek</button>':'')+'</div><div class="tab" role="group" aria-label="Bagian">'+tb+'</div></div><div class="isi">';
     if(GL)h+='<div class="galat">'+esc(GL)+'</div>';
     if(!D)return h+(GL?'':'<div class="kosong">Memuat ruang kerja…</div>')+'</div></div>';
@@ -172,8 +174,8 @@ button{font-family:inherit;color:inherit}
   function pesanSetelan(){return D.pesan&&D.pesan.length?'<div class="galat">'+D.pesan.map(esc).join(' ')+'</div>':''}
   /* ---------- laptop ---------- */
   function lp(){
-    var mn=TAB.map(function(t){var on=S.view==='tabel'&&S.tab===t[0],n=daftar(t[0]).length;return'<button class="bt mn'+(on?' on':'')+'" data-tab="'+t[0]+'"><span>'+t[1]+'</span>'+(n&&t[0]!=='putus'&&t[0]!=='review'?'<em>'+n+'</em>':'')+'</button>'}).join('')
-      +'<button class="bt mn'+(S.view==='semua'?' on':'')+'" data-tab="semua"><span>Semua tugas aktif</span>'+(D?'<em>'+D.tabel.length+'</em>':'')+'</button>';
+    var mn=TAB.map(function(t){var on=S.view==='tabel'&&S.tab===t[0],n=daftar(t[0]).length;return'<button class="bt mn'+(on?' on':'')+'" data-tab="'+t[0]+'">'+ikM(t[0])+'<span>'+t[1]+'</span>'+(n&&t[0]!=='putus'&&t[0]!=='review'?'<em>'+n+'</em>':'')+'</button>'}).join('')
+      +'<button class="bt mn'+(S.view==='semua'?' on':'')+'" data-tab="semua">'+ikM('semua')+'<span>Semua tugas</span>'+(D?'<em>'+D.tabel.length+'</em>':'')+'</button>';
     var h='<div class="lp"><nav class="sisi" aria-label="Ruang kerja"><a class="merek" href="'+BALIK+'" style="text-decoration:none">NOVIO</a><div class="peran">Superadmin · Ruang kerja</div>'+mn+'<div class="ket">Ceritakan ke Claude, Claude yang mencatat. Menu ini ikut berubah saat dibuka lagi.'+(MODE!=='asli'?' Ruang latihan: isinya contoh.':'')+'</div></nav><main class="utama">';
     if(GL)h+='<div class="galat">'+esc(GL)+'</div>';
     if(!D)return h+(GL?'':'<div class="kosong">Memuat ruang kerja…</div>')+'</main></div>';
