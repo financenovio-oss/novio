@@ -80,6 +80,7 @@ textarea{font-size:15px;width:100%;border:1px solid #DCDCE1;border-radius:12px;p
   .kolom span:first-child{flex:1}.kolom .kj{width:120px}.kolom .ku{width:100px}.kolom .ka{width:170px}.kolom .kz{width:300px;text-align:right}
 }
 @media (max-width:899px){.fl .kj,.fl .ku,.fl .ka,.kolom{display:none}}
+body.dalam .balik,body.dalam nav.sisi{display:none!important}body.dalam .kep{padding-top:16px}@media (min-width:900px){body.dalam .tab{display:flex;margin:0;padding:12px 0 0}}
 </style>
 </head>
 <body>
@@ -87,11 +88,14 @@ textarea{font-size:15px;width:100%;border:1px solid #DCDCE1;border-radius:12px;p
 <script>
 (function(){
   var MODE='asli',ALAMAT='https://script.google.com/macros/s/AKfycbwiZR8itTtduAWPPoQLYWZd-1r_eohR0qkhbgDX9UOsjlNrtNIfQANP9bPQkzvxXCiA/exec',BALIK='../pesanan/';
+  /* Selalu tampil di dalam aplikasi, menu kiri tetap ada (lihat ruang.html). */
+  var DALAM=window.self!==window.top||!!window.NOVIO;if(DALAM)document.body.classList.add('dalam');
+  if(MODE==='asli'&&!DALAM){location.replace(BALIK+'#buka='+encodeURIComponent('p:arsip'));return}
   var S={laci:'siap',buka:{},q:'',lihat:0},D=null,GL='';
   var IKF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18"/></svg>';
   var TIMK={aplikasi:'Tim masuk ke aplikasi Novio untuk melihat halaman ini.',akun:'Hanya akun Novio yang kamu tulis di bawah, dan mereka cuma bisa melihat.',link:'Siapa saja yang punya link halaman ini bisa membuka, termasuk orang luar.'};
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
-  /* simpanan ruang latihan memakai awalan sendiri (awal.js) */function baca(k){try{return JSON.parse(localStorage.getItem((MODE==='asli'?'':'latihan_')+k))}catch(e){return null}}
+  /* simpanan ruang latihan memakai awalan sendiri (awal.js) */function baca(k){try{return JSON.parse(localStorage.getItem((MODE==='asli'||window.NOVIO?'':'latihan_')+k))}catch(e){return null}}
   var IKM={siap:'M20 6 9 17l-5-5',legal:'M20 13c0 5-3.500 7.500-7.660 8.950a1 1 0 0 1-.670-.01C7.500 20.500 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.500-1.200 6.240-2.720a1.170 1.170 0 0 1 1.520 0C14.510 3.810 17 5 19 5a1 1 0 0 1 1 1z',ref:'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z',lama:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18',tim:'M18 21a8 8 0 0 0-16 0M5 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3',ruang:'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2M8 10v4M12 10v2M16 10v6',x:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18'};function ikM(k){k=IKM[k]?k:'x';return IKM[k]?'<svg class="ikm" viewBox="0 0 24 24" aria-hidden="true"><path d="'+IKM[k]+'"/></svg>':''}
   function laci(id){return D&&D.laci.filter(function(l){return l.id===id})[0]}
   function idx(){var m={};if(D)D.laci.forEach(function(l){l.grup.forEach(function(g){g.folder.forEach(function(f){m[f.id]={x:f,laci:l.id,f:1};f.file.forEach(function(x){m[x.id]={x:x,laci:l.id,f:0,folder:f}})})})});return m}
@@ -153,7 +157,7 @@ textarea{font-size:15px;width:100%;border:1px solid #DCDCE1;border-radius:12px;p
     if(t.item.length){h+='<div><button type="button" class="bt tb l" data-lihat="1">'+(S.lihat?'Tutup pratinjau':'Lihat seperti tim')+'</button></div>';
       if(S.lihat)h+='<div class="prev"><div class="hd">Pratinjau halaman tim</div><div style="font-size:20px;font-weight:700">Arsip Novio</div><div class="mut" style="font-size:13.5px">Bahan yang boleh diteruskan. Selalu pakai file dari sini supaya versinya yang terbaru.</div>'+t.item.map(function(x){return'<div class="fl" style="padding:10px 0"><div class="nmw"><div class="nm">'+esc(x.nama)+'</div><div class="mt">'+esc(x.jenisT)+'</div></div><div class="aks">'+tBuka(x.url,'Buka')+tUnduh(x)+'</div></div>'}).join('')+'</div>'}
     return h}
-  function gambar(){
+  function gambar(){if(window.NOVIO&&NOVIO.bilah)NOVIO.bilah('',function(t){if(/^p:/.test(t))NOVIO.ke(t.slice(2))});
     var tabs=D?D.laci.map(function(l){return[l.id,l.nama,l.nFile]}).concat([['tim','Halaman tim',D.tim.item.length]]):[];
     var sisi='<nav class="sisi" aria-label="Arsip"><a class="merek" href="'+BALIK+'">NOVIO</a><div class="peran">Superadmin · Arsip</div>'+tabs.map(function(t){return'<button type="button" class="bt mn'+(S.laci===t[0]&&!S.q?' on':'')+'" data-laci="'+t[0]+'">'+ikM(t[0])+'<span>'+esc(t[1])+'</span>'+(t[2]?'<em>'+t[2]+'</em>':'')+'</button>'}).join('')+'<a class="bt mn" href="../ruang/" style="margin-top:10px">'+ikM('ruang')+'<span>Ruang kerja ›</span></a><div class="ket">Laci hanya menautkan folder Drive yang ada. File tidak disalin, dan izin Drive hanya berubah saat kamu menekan Tutup link.'+(MODE!=='asli'?' Ruang latihan: isinya contoh, Drive tidak tersentuh.':'')+'</div></nav>';
     var L=S.laci==='tim'?null:laci(S.laci),jd=S.q?'Hasil pencarian':S.laci==='tim'?'Halaman tim':L?L.nama:'Arsip';
