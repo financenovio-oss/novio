@@ -45,9 +45,9 @@
   /* Satu daftar menu untuk semua aplikasi: [izin, tujuan, nama, nama di HP, ikon, kelompok]. Yang tampil hanya yang dicentang di posisi orangnya, urut seperti di sini. */
   var MENU=[['','beranda/beranda','Beranda','','beranda',''],['pusat/insight','beranda/insight','Dashboard','','naik',''],['pusat/alur','beranda/alur','Pantau pesanan','Pantau','alur',''],['pengajuan/setuju','pengajuan/setuju','Persetujuan','','setuju',''],
     ['pesanan/pesan','pesanan/pesan','Pesanan','','pesanan','CS'],['pesanan/kabar','pesanan/kabar','Kabari customer','Kabari','kabar','CS'],['pesanan/kom','pesanan/kom','Komplain','','komplain','CS'],['pengajuan/lapkom','beranda/lapkom','Laporan komplain','Lap. komplain','lapkom','CS'],['pesanan/stoklc','pesanan/stoklc','Stok LC','','stok','CS'],['pesanan/rekap','pesanan/rekap','Laporan kirim','Laporan','laporan','CS'],['pesanan/hari','pesanan/hari','Hari ini','','hari','CS'],
-    ['pesanan/pack','pesanan/pack','Packing','','packing','Packing'],['pesanan/terima','pesanan/terima','Terima barang','Terima','terima','Packing'],['pesanan/dingin','pesanan/dingin','Cold room','','dingin','Packing'],['pesanan/label','pesanan/label','Label','','label','Packing'],['pesanan/ring','pesanan/ring','Ringkasan','','grafik','Packing'],
+    ['pesanan/pack','pesanan/pack','Packing','','packing','Packing'],['pesanan/terima','pesanan/terima','Terima barang','Terima','terima','Packing'],['pesanan/dingin','pesanan/dingin','Cold room','','dingin','Packing'],['pesanan/label','pesanan/label','Label','','label','Packing'],['pesanan/minta','pesanan/minta','Minta barang','Minta','minta','Packing'],['pesanan/ring','pesanan/ring','Ringkasan','','grafik','Packing'],
     ['panen/panen','panen/panen','Panen','','panen','Kebun'],['panen/taksasi','panen/taksasi','Taksasi','','taksasi','Kebun'],['panen/rekapPanen','panen/rekapPanen','Rekap panen','Rekap','laporan','Kebun'],['panen/spv','panen/spv','Dashboard kebun','Dashboard','dash','Kebun'],
-    ['pengajuan/kirim','beranda/ambil','Ambil barang','Ambil','ambil','Pengiriman'],['pengajuan/kirim','beranda/kirim','Antar','','terima','Pengiriman'],['pengajuan/kirim','beranda/bensin','Bensin','','bensin','Pengiriman'],['pengajuan/bagi','beranda/bagi','Bagi tugas driver','Bagi tugas','orang','Pengiriman'],
+    ['pengajuan/kirim','beranda/ambil','Ambil barang','Ambil','ambil','Pengiriman'],['pengajuan/kirim','beranda/kirim','Antar','','terima','Pengiriman'],['pengajuan/kirim','beranda/bensin','Laporan','','laporan','Pengiriman'],['pengajuan/bagi','beranda/bagi','Bagi tugas driver','Bagi tugas','orang','Pengiriman'],
     ['pengajuan/beli','pengajuan/beli','Proses beli','','beli','Pembelian dan gudang'],['pengajuan/gudang','pengajuan/gudang','Gudang','','rumah','Pembelian dan gudang'],['pengajuan/project','pengajuan/project','Project','','project','Pembelian dan gudang'],['pengajuan/rekap','pengajuan/rekap','Laporan pengeluaran','Laporan','grafik','Pembelian dan gudang'],
     /* Novio Berkah Botanicals: lima kategori */
     ['pengajuan/olahan','pengajuan/olahan','Pesanan LC','','siap','Processed product'],['pengajuan/lc','pengajuan/lc','Stok LC','','stok','Processed product'],['pengajuan/produk','beranda/produkbaru','Daftar produk baru','Produk baru','baru','Processed product'],
@@ -123,7 +123,7 @@
     IK:IK,gambar:GBR,/* gambar menu yang dituju sebuah pekerjaan */ikon:function(a){var x=MENU.filter(function(q){return q[0]===a||q[1]===a})[0];return x?x[4]:{'pengajuan/riwayat':'riwayat','pengajuan/ajukan':'beli','pengajuan/servis':'servis'}[a]||'siap'},alamat:U,menu:function(){return[]},urut:function(n){return n},hp:function(){return[]},
     /* driver: Ambil dan Antar menjadi satu layar, "Hari ini". Leader driver tetap punya Beranda. */
     driver:function(){return!saya.super&&N.boleh('pengajuan/kirim')},
-    daftar:function(){var lb=N.boleh('pengajuan/ajukan')&&(N.boleh('pengajuan/lc')||N.boleh('pengajuan/bom'))&&(saya.super||!N.boleh('pengajuan/beli')),l=MENU.filter(function(m){return!m[0]||(m[0]==='super'?saya.super:m[0]==='lcbeli'?lb&&(m[1]!=='pengajuan/riwayat'||N.boleh('pengajuan/riwayat')):N.boleh(m[0]))}).map(function(m){return m.slice()}),cv=(saya.akses||{}).peran==='Canvasser'||N.boleh('pengajuan/outlet')&&!saya.super;
+    daftar:function(){var lb=N.boleh('pengajuan/ajukan')&&(N.boleh('pengajuan/lc')||N.boleh('pengajuan/bom'))&&(saya.super||!N.boleh('pengajuan/beli')),l=MENU.filter(function(m){return!m[0]||(m[0]==='pengajuan/minta'&&N.boleh('pesanan/minta')&&!saya.super?false:m[0]==='super'?saya.super:m[0]==='lcbeli'?lb&&(m[1]!=='pengajuan/riwayat'||N.boleh('pengajuan/riwayat')):N.boleh(m[0]))}).map(function(m){return m.slice()}),cv=(saya.akses||{}).peran==='Canvasser'||N.boleh('pengajuan/outlet')&&!saya.super;
       l.forEach(function(m){/* dipakai CS dan Packing: warnanya mengikuti bagian orangnya */if(m[0]==='pesanan/hari'&&!N.boleh('pesanan/pesan'))m[5]='Packing';if(m[0]==='pesanan/ring'&&!N.boleh('pesanan/pack'))m[5]='CS';if(m[0]==='pengajuan/canvas'&&cv)m[2]='Bawaan';if(m[0]==='pengajuan/minta'&&N.boleh('pengajuan/servis')&&!saya.super){m[2]='Ajukan';m[3]=''}});
       /* Yang memegang Learning Center: Kiriman driver ikut Processed product karena menambah stok, Minta barang ikut pengadaan. Orang lain tetap melihatnya sendiri. */
       function taruh(id,g,sesudah){var i=l.findIndex(function(m){return m[1]===id}),x,j=-1;if(i<0)return;x=l.splice(i,1)[0];x[5]=g;l.forEach(function(m,k){if(sesudah.indexOf(m[1])>=0||!sesudah.length&&m[5]===g)j=k});if(j<0){x[5]='';j=i-1}l.splice(j+1,0,x)}
@@ -403,6 +403,7 @@
   .baris .kdb{border:0;background:var(--isi);border-radius:14px;height:34px;padding:0 13px;font-size:14px;font-weight:600;color:var(--label);flex:none}
   .baris .s.m{color:var(--merah)}.baris .s.k{color:var(--bdg-teks);font-weight:600}
   .krm{margin:14px 16px 0;background:var(--kartu);border-radius:22px;padding:16px 18px}.krm:empty{display:none}
+  .mkb{border:2px solid #E0A800}.mkk{padding:12px 0;border-top:1px solid var(--garis,#ECECEF)}.mkk:first-of-type{border-top:0}.mka{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.mka button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid #DCDCE1;background:#fff;font:inherit;font-weight:600}.mka button.utama{border:0;background:var(--hijau);color:#fff;width:auto;flex:1;height:44px;margin:0;border-radius:99px;font-size:16px}.mkk>button.utama{margin-top:10px}.mkx{margin-top:8px;background:none;border:0;font:inherit;color:var(--label2);text-decoration:underline;min-height:40px}
   .krm .t{font-size:17px;font-weight:700}.krm .utama{margin-top:12px}.krm .j{display:flex;align-items:center;gap:10px;padding-top:12px;margin-top:12px;border-top:1px solid var(--garis)}.krm .j:first-child{border:0;margin:0;padding:0}
   .krm .j .isi{flex:1;min-width:0}.krm .j b{font-size:15px}.krm .j button{border:0;background:var(--isi);border-radius:14px;height:36px;padding:0 13px;font-size:14px;font-weight:600;color:var(--label);flex:none}
   .pilihan .kotak{width:28px;height:28px;border-radius:9px;box-shadow:inset 0 0 0 2px #C7C7CC;flex:none;display:inline-flex;align-items:center;justify-content:center}.pilihan [aria-checked=true] .kotak{background:var(--hijau);box-shadow:none}.pilihan [aria-checked=false] .n{color:var(--label2)}
@@ -989,6 +990,7 @@ function render(){
       '<div class="t2">'+esc(pesan)+'</div><div class="tags">'+
       '<span class="tag b">Bandung '+nB+'</span><span class="tag j">Jakarta '+nJ+'</span></div></div></div>'+
     seg(sisaTk)+
+    '<div class="krm mkb" id="kotakMinta">'+isiMinta()+'</div>'+
     '<div class="krm" id="kotakKirim">'+isiKirim()+'</div>'+
     '<div class="bagian"><h2>Kirim hari ini</h2><span class="tag b">Bandung</span></div>'+
     (bdg.length? bdg.filter(bukaB).map(kartu).join('') + (bdg.some(t=>!bukaB(t)) ? '<div class="grup">'+bdg.filter(t=>!bukaB(t)).map(baris).join('')+'</div>' : '') : '<div class="kosong">Kebutuhan Bandung sudah terpenuhi semua.</div>')+
@@ -1055,6 +1057,32 @@ function isiKirim(){
     kirim.kirim.map(k=>'<div class="j"><div class="isi"><b>'+(k.tiba ? 'Tiba '+jamTeks(k.tiba) : 'Di jalan ke Panyairan')+'</b><div class="s" style="font-size:13px;color:var(--label2)">'+
       k.barang.length+' barang, berangkat '+jamTeks(k.w)+(k.tiba && k.menit!=null ? ', perjalanan '+lamaTeks(k.menit) : '')+'</div></div>'+(k.tiba ? '<span class="cek">'+IK.cek(14)+'</span>' : '<button data-krbatal="'+esc(k.id)+'">Batalkan</button>')+'</div>').join('');
 }
+/* ===== Permintaan dari packing: semua anggota kebun ini melihatnya, siapa pun boleh menjawab. Kebun yang mengantar. ===== */
+let mkTidak = {};
+const MK_ALASAN = ['Belum siap panen', 'Stok di kebun habis', 'Orangnya tidak cukup'];
+function isiMinta(){
+  const l = (data && data.mintaKebun || []).filter(x=>x.status!=='Dibatalkan');
+  if (!l.length) return '';
+  const aktif = l.filter(x=>x.status==='Menunggu'||x.status==='Disiapkan'), lain = l.filter(x=>aktif.indexOf(x)<0);
+  const kini = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}), hari = d => d>kini ? 'besok' : 'hari ini';
+  return '<div class="t">Permintaan dari packing</div>'+aktif.map(x=>'<div class="mkk"><b>'+esc(x.barang)+' '+fmt(x.qty)+' '+esc(x.sat)+'</b>'+
+    '<div class="sub">'+esc(x.oleh)+' · untuk '+hari(x.butuh)+(x.cat?' · '+esc(x.cat):'')+'</div>'+
+    (x.status==='Disiapkan' ? '<div class="sub" style="color:var(--hijau,#247248);font-weight:600">Disiapkan '+esc(x.jawab)+'. Antar ke packing, lalu tandai.</div><button class="utama" data-mk="kirim" data-id="'+esc(x.id)+'">Sudah dikirim</button>' :
+     mkTidak[x.id] ? '<div class="sub">Kenapa tidak bisa?</div><div class="mka">'+MK_ALASAN.map(a=>'<button data-mk="tidak" data-id="'+esc(x.id)+'" data-al="'+esc(a)+'">'+esc(a)+'</button>').join('')+'</div><button class="mkx" data-mk="batal" data-id="'+esc(x.id)+'">Batal</button>' :
+     '<div class="mka"><button class="utama" data-mk="siap" data-id="'+esc(x.id)+'">Siapkan</button><button data-mk="tanya" data-id="'+esc(x.id)+'">Tidak bisa</button></div>')+'</div>').join('')+
+    (lain.length ? '<div class="sub" style="margin-top:8px">'+lain.map(x=>esc(x.barang)+': '+(x.status==='Dikirim'?'dikirim':'tidak bisa')+' ('+esc(x.jawab)+')').join(' · ')+'</div>' : '');
+}
+function gambarMinta(){ const e = $('#kotakMinta'); if (e) e.innerHTML = isiMinta(); }
+document.addEventListener('click', async e=>{
+  const b = e.target.closest('[data-mk]'); if (!b || b.disabled) return;
+  const id = b.dataset.id, j = b.dataset.mk;
+  if (j==='tanya'){ mkTidak[id] = 1; return gambarMinta(); }
+  if (j==='batal'){ delete mkTidak[id]; return gambarMinta(); }
+  b.disabled = true;
+  try{ const h = await panggil('jawabMintaKebun', {sesi:sesi(), id, jawab:j, alasan:b.dataset.al||''}); delete mkTidak[id]; if (data) data.mintaKebun = h.minta; toast(j==='siap'?'Packing sudah tahu kamu menyiapkannya.':j==='kirim'?'Tercatat sudah dikirim.':'Packing sudah tahu.'); }
+  catch(x){ toast(pesan(x)); }
+  gambarMinta();
+});
 function gambarKirim(){ const e = $('#kotakKirim'); if (e){ e.innerHTML = isiKirim(); pasangKirim(); } }
 function pasangKirim(){
   if ($('#krBuka')) $('#krBuka').onclick = bukaKirim;
@@ -1759,7 +1787,7 @@ else if (window.NOVIO && sesi() && NOVIO.beda(pemilikPin())) layarMasuk(); else 
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='6b034ebea4',N='Novio Latihan',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='3351dc4955',N='Novio Latihan',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
