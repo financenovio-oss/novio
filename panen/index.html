@@ -108,8 +108,8 @@
     ['hari','kabar','pesan','rekap','kom','lapkom','labelcs'].forEach(function(i){t(F,'F&A – CS',i)});['pack','terima','dingin','label'].forEach(function(i){t(F,'Produksi – Packing',i)});
     ['p:panen','p:taksasi','p:rekapPanen'].forEach(function(i){t(F,'Kebun – Panen',i)});t(F,'Kebun – Panen','p:spv','Dashboard kebun');
     function belum(s,g,l,k){l.forEach(function(nm){t(s,g,'p:belum:'+nm+'|'+s,nm,IKS[nm]||ik[k]||ik.rekap,'belum')})}
-    var KR=['Ambil barang','Antar','Bensin','Bagi tugas driver'],BL=['Proses beli','Gudang','Project','Laporan pengeluaran'];
-    [['beranda/kirim','Ambil dan antar'],['beranda/bensin','Bensin'],['beranda/bagi','Bagi tugas driver']].forEach(function(m){t(F,'Pengiriman','p:lc/'+m[0],m[1],IKS[m[0].split('/')[1]]||ik.lc,0)});/* gudang Panyairan sudah dibuka (30 Des 2026); pembelian, project, dan laporan pengeluaran menyusul */[['beranda/minta','Minta barang','minta'],['pengajuan/gudang','Gudang Panyairan','gudang']].forEach(function(m){t(F,'Pembelian dan gudang','p:lc/'+m[0],m[1],IKS[m[2]]||ik.lc,0)});belum(F,'Pembelian dan gudang',['Proses beli','Project','Laporan pengeluaran'],'lc');pakai.stoklc=1;
+    var KR=['Ambil barang','Antar','Laporan','Bagi tugas driver'],BL=['Proses beli','Gudang','Project','Laporan pengeluaran'];
+    [['beranda/kirim','Ambil dan antar'],['beranda/bensin','Laporan'],['beranda/bagi','Bagi tugas driver']].forEach(function(m){t(F,'Pengiriman','p:lc/'+m[0],m[1],IKS[m[0].split('/')[1]]||ik.lc,0)});/* gudang Panyairan sudah dibuka (30 Des 2026); pembelian, project, dan laporan pengeluaran menyusul */[['beranda/minta','Minta barang','minta'],['pengajuan/gudang','Gudang Panyairan','gudang']].forEach(function(m){t(F,'Pembelian dan gudang','p:lc/'+m[0],m[1],IKS[m[2]]||ik.lc,0)});belum(F,'Pembelian dan gudang',['Proses beli','Project','Laporan pengeluaran'],'lc');pakai.stoklc=1;
     n.forEach(function(x){if(!pakai[x[0]]&&x[0]!=='p:lc')t(F,'',x[0])});
     if(by['p:lc']){var lk=IK['p:lc'];pakai['p:lc']=1;
       [['Processed product',[['pengajuan/olahan','Pesanan LC'],['pengajuan/lc','Stok LC'],['beranda/produkbaru','Daftar produk baru']]],['Bombucha',[['beranda/produksi','Produksi'],['beranda/outlet','Outlet'],['beranda/tagihan','Tagihan'],['pengajuan/canvas','Canvasser']]],['Event dan hampers',[['beranda/event','Event'],['beranda/hampers','Hampers']]],['Penjualan',[['beranda/uang','Catatan penjualan'],['pengajuan/jual','Bagi hasil'],['beranda/lapui','Laporan UI']]]].forEach(function(g){g[1].forEach(function(m){t(C,g[0],'p:lc/'+m[0],m[1],IKS[m[0].split('/')[1]]||lk,0)})});
@@ -197,11 +197,38 @@
   addEventListener('resize',function(){segar()});
   N.pasang=function(app){N.app=app;segar();var j=0;new MutationObserver(function(){if(!j){j=1;requestAnimationFrame(function(){j=0;segar()})}}).observe(document.getElementById('app'),{childList:true,subtree:false})};
 })();
+
+/* Notifikasi (30 Des 2026, keputusan Rian): kabar tambahan dari CS untuk packing dan tim panen.
+   Bunyi dan getar menyala dari awal untuk semua orang, diatur sendiri lewat NOVIO.aturNotif() dan tersimpan di perangkat ini.
+   Hanya saat aplikasi terbuka (aplikasinya lewat browser). Getar tidak jalan di iPhone. Tanpa WA, tanpa biaya. */
+(function(){
+  var N=window.NOVIO=window.NOVIO||{},K='novio_notif',SUARA=[['lonceng','Lonceng'],['ketuk','Ketuk'],['naik','Nada naik']],NADA={lonceng:[[880,0,.55],[1320,.14,.7]],ketuk:[[700,0,.09],[700,.18,.09],[700,.36,.09]],naik:[[523,0,.16],[659,.16,.16],[784,.32,.34]]},AC=null;
+  function aman(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function atur(){try{var x=JSON.parse(localStorage.getItem(K))||{};return{b:x.b!==0,g:x.g!==0,s:NADA[x.s]?x.s:'lonceng'}}catch(e){return{b:true,g:true,s:'lonceng'}}}
+  function simpan(k,v){var x=atur();x[k]=v;try{localStorage.setItem(K,JSON.stringify(x))}catch(e){}}
+  function bukaAC(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+  ['pointerdown','keydown'].forEach(function(n){document.addEventListener(n,function f(){bukaAC();document.removeEventListener(n,f,true)},true)});
+  function bunyi(j){bukaAC();if(!AC)return;try{var t=AC.currentTime+.02;NADA[j].forEach(function(n){var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t+n[1]);g.gain.exponentialRampToValueAtTime(.35,t+n[1]+.015);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]+n[2]);o.connect(g);g.connect(AC.destination);o.start(t+n[1]);o.stop(t+n[1]+n[2]+.05)})}catch(e){}}
+  function getar(){try{if(navigator.vibrate)navigator.vibrate([220,90,220])}catch(e){}}
+  var CSS='#nvK{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1D2629;color:#fff;border-radius:18px;padding:12px 10px 12px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 28px rgba(0,0,0,.28);transform:translateY(-140%);transition:transform .25s;font-family:inherit}#nvK.buka{transform:none}#nvK div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#nvK b{font-size:15px}#nvK span{font-size:13px;opacity:.88;line-height:1.35}#nvK button{border:0;background:transparent;color:#9BE3B8;font-family:inherit;font-weight:600;font-size:14px;min-height:44px;min-width:44px;cursor:pointer}#nvK button[data-k=tutup]{color:#fff;font-size:22px}@media (prefers-reduced-motion:reduce){#nvK{transition:none}}'+
+   '#nvN{position:fixed;inset:0;z-index:98;background:rgba(20,30,28,.42);display:flex;align-items:flex-end;justify-content:center}#nvN>div{background:#fff;color:#26343A;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 20px calc(16px + env(safe-area-inset-bottom));font-family:inherit}#nvN h2{margin:0 0 4px;font-size:21px}#nvN p{margin:4px 0 0;color:#54636A;font-size:14px}#nvN button{font:inherit;color:inherit;cursor:pointer}#nvN .nf{width:100%;display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:12px 0;text-align:left;border-top:1px solid #EEF1EF}#nvN .nf span{flex:1;display:flex;flex-direction:column}#nvN .nf small{color:#54636A;font-size:14px}#nvN .nf i{width:50px;height:30px;border-radius:99px;background:#C9D1CD;position:relative;flex:none}#nvN .nf i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff}#nvN .nf[aria-checked=true] i{background:#247248}#nvN .nf[aria-checked=true] i:after{left:23px}#nvN .su{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}#nvN .su button{min-height:46px;border:2px solid #E1E7E4;background:#fff;border-radius:14px;font-weight:600}#nvN .su button[aria-pressed=true]{border-color:#247248;background:#EEF6F1}#nvN .nfc,#nvN .sl{width:100%;min-height:50px;border-radius:14px;font-weight:700;margin-top:10px}#nvN .nfc{border:2px solid #E1E7E4;background:#fff}#nvN .sl{border:0;background:#247248;color:#fff}#nvN :focus-visible{outline:3px solid #FFC000;outline-offset:2px}';
+  function gaya(){if(document.getElementById('nvGaya'))return;var s=document.createElement('style');s.id='nvGaya';s.textContent=CSS;document.head.appendChild(s)}
+  N.kabar=N.kabar||function(judul,isi,ke){gaya();var n=atur();if(n.b)bunyi(n.s);if(n.g)getar();var d=document.getElementById('nvK');if(!d){d=document.createElement('div');d.id='nvK';d.setAttribute('role','alert');document.body.appendChild(d)}
+    d.innerHTML='<div><b>'+aman(judul)+'</b><span>'+aman(isi)+'</span></div>'+(ke?'<button data-k="lihat">Lihat</button>':'')+'<button data-k="tutup" aria-label="Tutup">&times;</button>';d.className='buka';
+    d.onclick=function(e){var b=e.target.closest('button');if(!b)return;d.className='';if(b.dataset.k==='lihat'&&ke)ke()};clearTimeout(d.tm);d.tm=setTimeout(function(){d.className=''},12000)};
+  N.aturNotif=N.aturNotif||function(){gaya();var d=document.getElementById('nvN'),n=atur(),sw=function(k,v,j,ket){return'<button class="nf" data-n="'+k+'" role="switch" aria-checked="'+v+'"><span><b>'+j+'</b><small>'+ket+'</small></span><i></i></button>'};if(!d){d=document.createElement('div');d.id='nvN';document.body.appendChild(d)}
+    d.innerHTML='<div role="dialog" aria-modal="true" aria-label="Bunyi dan getar"><h2>Bunyi dan getar</h2><p>Hanya untuk perangkat ini.</p>'+sw('b',n.b,'Bunyi','Saat ada tambahan dari CS atau permintaan baru')+(n.b?'<div class="su">'+SUARA.map(function(x){return'<button data-s="'+x[0]+'" aria-pressed="'+(n.s===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>':'')+sw('g',n.g,'Getar','HP Android saja')+'<button class="nfc" data-c="1">Coba bunyi dan getar</button><p>Bunyi keluar saat aplikasi Novio terbuka di HP.</p><button class="sl">Selesai</button></div>';
+    d.onclick=function(e){var b=e.target.closest('button');if(e.target===d||b&&b.className==='sl'){d.remove();return}if(!b)return;if(b.dataset.c){var x=atur();bunyi(x.s);if(x.g)getar();return}if(b.dataset.n)simpan(b.dataset.n,atur()[b.dataset.n]?0:1);if(b.dataset.s){simpan('s',b.dataset.s);bunyi(b.dataset.s)}N.aturNotif()};
+    var f=d.querySelector('.sl');if(f&&!d.contains(document.activeElement))f.focus({preventScroll:true})};
+})();
 </script>
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}
+.cariN{font-size:13px;color:#5F6B66;margin:6px 22px 0}.cariN:empty{display:none}
+#fCariItem{width:100%;min-height:46px;border:1.5px solid #D5DCD8;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;margin-bottom:8px;box-sizing:border-box}
   :root{
     --hijau:#247248; --hijau-tua:#1B5A38; --hijau-muda:#E4F0E8; --hijau-pudar:#8FB99E; --sukses:#34C759;
     --latar:#F2F2F7; --kartu:#FFFFFF; --label:#1C1C1E; --label2:#6E6E73; --garis:#E5E5EA; --isi:#F2F2F7; --isi2:#E3E3E8;
@@ -413,6 +440,7 @@
   .baris .kdb{border:0;background:var(--isi);border-radius:14px;height:34px;padding:0 13px;font-size:14px;font-weight:600;color:var(--label);flex:none}
   .baris .s.m{color:var(--merah)}.baris .s.k{color:var(--bdg-teks);font-weight:600}
   .krm{margin:14px 16px 0;background:var(--kartu);border-radius:22px;padding:16px 18px}.krm:empty{display:none}
+  .mkb{border:2px solid #E0A800}.mkk{padding:12px 0;border-top:1px solid var(--garis,#ECECEF)}.mkk:first-of-type{border-top:0}.mka{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.mka button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid #DCDCE1;background:#fff;font:inherit;font-weight:600}.mka button.utama{border:0;background:var(--hijau);color:#fff;width:auto;flex:1;height:44px;margin:0;border-radius:99px;font-size:16px}.mkk>button.utama{margin-top:10px}.mkx{margin-top:8px;background:none;border:0;font:inherit;color:var(--label2);text-decoration:underline;min-height:40px}
   .krm .t{font-size:17px;font-weight:700}.krm .utama{margin-top:12px}.krm .j{display:flex;align-items:center;gap:10px;padding-top:12px;margin-top:12px;border-top:1px solid var(--garis)}.krm .j:first-child{border:0;margin:0;padding:0}
   .krm .j .isi{flex:1;min-width:0}.krm .j b{font-size:15px}.krm .j button{border:0;background:var(--isi);border-radius:14px;height:36px;padding:0 13px;font-size:14px;font-weight:600;color:var(--label);flex:none}
   .pilihan .kotak{width:28px;height:28px;border-radius:9px;box-shadow:inset 0 0 0 2px #C7C7CC;flex:none;display:inline-flex;align-items:center;justify-content:center}.pilihan [aria-checked=true] .kotak{background:var(--hijau);box-shadow:none}.pilihan [aria-checked=false] .n{color:var(--label2)}
@@ -965,11 +993,14 @@ function pasangUmum(){
   const go = $('#gantiOrang'); if (go) go.onclick = ()=> window.NOVIO && !simpan.get('super') ? NOVIO.keluar('Masukkan PIN orang yang mau mencatat.') : layarPilihNama();
   const pb = $('#perbaruiData'); if (pb) pb.onclick = ()=>{ tandaSegar(true); muat(true); };
   const ks = $('#keSpv'); if (ks) ks.onclick = ()=> bukaSpv();
+  const ab = $('#aturBunyi'); if (ab) ab.onclick = ()=> (NOVIO.aturNotif||NOVIO.aturTampil)();
 }
 
 /* ===== Layar utama: tugas hari ini ===== */
 function render(){
   tab = 'panen';
+  setTimeout(cekCS, 0);
+  const fokusCari = document.activeElement && document.activeElement.id==='cariPanen';
   const semua = data.tugas.map(siapkan);
   const dilapor = semua.filter(t=>t.status==='Selesai' && t.kendala);
   const aktif = semua.filter(t=>t.status!=='Selesai'), alihan = aktif.filter(t=>t.alihan && !t.dikunci);
@@ -991,7 +1022,10 @@ function render(){
       '<div class="t2">'+esc(pesan)+'</div><div class="tags">'+
       '<span class="tag b">Bandung '+nB+'</span><span class="tag j">Jakarta '+nJ+'</span></div></div></div>'+
     seg(sisaTk)+
+    '<div class="krm mkb" id="kotakCS">'+isiCS()+'</div>'+
+    '<div class="krm mkb" id="kotakMinta">'+isiMinta()+'</div>'+
     '<div class="krm" id="kotakKirim">'+isiKirim()+'</div>'+
+    '<div class="cari">'+IK.cari+'<input id="cariPanen" type="search" autocomplete="off" placeholder="Cari tanaman" aria-label="Cari tanaman" value="'+esc(cariP)+'"></div><div class="cariN" id="cariN" aria-live="polite"></div>'+
     '<div class="bagian"><h2>Kirim hari ini</h2><span class="tag b">Bandung</span></div>'+
     (bdg.length? bdg.filter(bukaB).map(kartu).join('') + (bdg.some(t=>!bukaB(t)) ? '<div class="grup">'+bdg.filter(t=>!bukaB(t)).map(baris).join('')+'</div>' : '') : '<div class="kosong">Kebutuhan Bandung sudah terpenuhi semua.</div>')+
     '<div class="bagian"><h2>Tinggal Jakarta</h2><span class="tag j">Jakarta</span></div>'+
@@ -1005,10 +1039,10 @@ function render(){
         (r.area?'<div class="s">'+esc(r.area)+'</div>':'')+'</div><div class="kanan"><b>'+fmt(r.hasil)+'</b><small>'+esc(satuanKecil(r.satuan))+'</small></div></div>').join('')+'</div>' : '')+
     '<div class="kaki">'+(data.spv?'<div><button class="spv-link" id="keSpv">'+IK.gembok+'Dashboard SPV</button></div>':'')+
       '<button id="gantiOrang">Bukan '+esc(data.nama)+'? Ganti orang</button><br>'+
-      '<button id="perbaruiData">Perbarui data sekarang</button><br>'+(window.NOVIO && !simpan.get('super') ? '<button id="gantiPin">Ganti PIN '+esc(pemilikPin())+'</button><br>' : '')+'<button id="gantiNama">Keluar dari HP ini</button></div>'+
+      '<button id="perbaruiData">Perbarui data sekarang</button><br>'+(window.NOVIO && (NOVIO.aturNotif||NOVIO.aturTampil) ? '<button id="aturBunyi">Bunyi dan getar</button><br>' : '')+(window.NOVIO && !simpan.get('super') ? '<button id="gantiPin">Ganti PIN '+esc(pemilikPin())+'</button><br>' : '')+'<button id="gantiNama">Keluar dari HP ini</button></div>'+
     '<div class="bawah"><div><button class="kapsul" id="lain">'+IK.plus()+'Panen di luar daftar</button></div></div>';
 
-  pasangUmum(); pasangKirim(); muatKirim();
+  pasangUmum(); pasangKirim(); muatKirim(); saringPanen(fokusCari);
   $('#lain').onclick = ()=> bukaLembar(null);
   $$('[data-buka]').forEach(b=>b.onclick=()=>{ terbuka[b.dataset.buka]=true; render(); });
   $$('[data-tutup]').forEach(b=>b.onclick=()=>{ delete terbuka[b.dataset.tutup]; render(); });
@@ -1057,6 +1091,71 @@ function isiKirim(){
     kirim.kirim.map(k=>'<div class="j"><div class="isi"><b>'+(k.tiba ? 'Tiba '+jamTeks(k.tiba) : 'Di jalan ke Panyairan')+'</b><div class="s" style="font-size:13px;color:var(--label2)">'+
       k.barang.length+' barang, berangkat '+jamTeks(k.w)+(k.tiba && k.menit!=null ? ', perjalanan '+lamaTeks(k.menit) : '')+'</div></div>'+(k.tiba ? '<span class="cek">'+IK.cek(14)+'</span>' : '<button data-krbatal="'+esc(k.id)+'">Batalkan</button>')+'</div>').join('');
 }
+/* ===== Permintaan dari packing: semua anggota kebun ini melihatnya, siapa pun boleh menjawab. Kebun yang mengantar. ===== */
+let mkTidak = {};
+const MK_ALASAN = ['Belum siap panen', 'Stok di kebun habis', 'Orangnya tidak cukup'];
+function isiMinta(){
+  const l = (data && data.mintaKebun || []).filter(x=>x.status!=='Dibatalkan');
+  if (!l.length) return '';
+  const aktif = l.filter(x=>x.status==='Menunggu'||x.status==='Disiapkan'), lain = l.filter(x=>aktif.indexOf(x)<0);
+  const kini = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}), hari = d => d>kini ? 'besok' : 'hari ini';
+  return '<div class="t">Permintaan dari packing</div>'+aktif.map(x=>'<div class="mkk"><b>'+esc(x.barang)+' '+fmt(x.qty)+' '+esc(x.sat)+'</b>'+
+    '<div class="sub">'+esc(x.oleh)+' · untuk '+hari(x.butuh)+(x.cat?' · '+esc(x.cat):'')+'</div>'+
+    (x.status==='Disiapkan' ? '<div class="sub" style="color:var(--hijau,#247248);font-weight:600">Disiapkan '+esc(x.jawab)+'. Antar ke packing, lalu tandai.</div><button class="utama" data-mk="kirim" data-id="'+esc(x.id)+'">Sudah dikirim</button>' :
+     mkTidak[x.id] ? '<div class="sub">Kenapa tidak bisa?</div><div class="mka">'+MK_ALASAN.map(a=>'<button data-mk="tidak" data-id="'+esc(x.id)+'" data-al="'+esc(a)+'">'+esc(a)+'</button>').join('')+'</div><button class="mkx" data-mk="batal" data-id="'+esc(x.id)+'">Batal</button>' :
+     '<div class="mka"><button class="utama" data-mk="siap" data-id="'+esc(x.id)+'">Siapkan</button><button data-mk="tanya" data-id="'+esc(x.id)+'">Tidak bisa</button></div>')+'</div>').join('')+
+    (lain.length ? '<div class="sub" style="margin-top:8px">'+lain.map(x=>esc(x.barang)+': '+(x.status==='Dikirim'?'dikirim':'tidak bisa')+' ('+esc(x.jawab)+')').join(' · ')+'</div>' : '');
+}
+/* kabar tambahan dari CS (30 Des 2026): pesanan yang masuk, berubah jumlah, atau batal setelah packing mulai.
+   HP berbunyi dan bergetar sesuai Pengaturan. "Sudah dilihat" tersimpan di HP ini, per nama. */
+function csKunci(k){ return k+(simpan.get('nama')||''); }
+function csBaca(k){ try{ return JSON.parse(localStorage.getItem(csKunci(k))||'{}'); }catch(e){ return {}; } }
+function csTulis(k,l){ const o={}; (data && data.kabarCS || []).forEach(x=>{ if (l[x.id]) o[x.id]=l[x.id]; }); try{ localStorage.setItem(csKunci(k), JSON.stringify(o)); }catch(e){} }
+function csBelum(){ const l=csBaca('kc_lihat_'); return (data && data.kabarCS || []).filter(x=>!l[x.id]).sort((a,b)=>b.t-a.t); }
+function csTeks(x){ return x.jenis==='Batal' ? 'dibatalkan ('+fmt(x.q)+' '+x.kem+')' : x.jenis==='Ubah' ? 'jumlah '+fmt(x.lalu)+' jadi '+fmt(x.q)+' '+x.kem : 'tambah '+fmt(x.q)+' '+x.kem; }
+function csJam(t){ return new Date(t).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'}).replace(':','.'); }
+function isiCS(){
+  const l = csBelum(); if (!l.length) return '';
+  return '<div class="t">Tambahan dari CS</div>'+l.slice(0,6).map(x=>'<div class="mkk"><b>'+esc(x.item.replace(/\s*-\s*(pack|pot|jar|botol|box)\b.*$/i,''))+'</b>'+
+    '<div class="sub">'+esc(csTeks(x))+' · '+esc(x.cust)+' · '+(x.kota==='JKT'?'Jakarta':'Bandung')+'</div><div class="sub"><b>Diinput '+csJam(x.t)+' oleh '+esc(x.oleh)+'</b></div>'+
+    '<div class="mka"><button data-kc="'+esc(x.id)+'">Sudah dilihat</button></div></div>').join('')+
+    (l.length>1 ? '<button class="mkx" data-kc="*">Tandai semua sudah dilihat ('+l.length+')</button>' : '');
+}
+function cekCS(){
+  if (!window.NOVIO || !NOVIO.kabar || !data) return; const s=csBaca('kc_bunyi_'), br=csBelum().filter(x=>!s[x.id]); if (!br.length) return;
+  br.forEach(x=>{ s[x.id]=1; }); csTulis('kc_bunyi_', s); const x=br[0];
+  NOVIO.kabar(br.length>1 ? br.length+' tambahan dari CS' : 'Tambahan dari CS', x.oleh+' '+csJam(x.t)+': '+x.item.replace(/\s*-\s*(pack|pot|jar|botol|box)\b.*$/i,'')+', '+csTeks(x), ()=>{ tab='panen'; render(); const e=$('#kotakCS'); if (e) e.scrollIntoView({block:'center'}); });
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-kc]'); if (!b) return;
+  const l = csBaca('kc_lihat_'), t = Date.now();
+  if (b.dataset.kc==='*') csBelum().forEach(x=>{ l[x.id]=t; }); else l[b.dataset.kc]=t;
+  csTulis('kc_lihat_', l); const k=$('#kotakCS'); if (k) k.innerHTML=isiCS();
+});
+/* cari tanaman (30 Des 2026) di daftar Panen dan Rekap: menyembunyikan kartu yang tidak cocok tanpa menggambar ulang */
+let cariP = '';
+function saringPanen(fokus){
+  const q = cariP.toLowerCase().trim().split(/\s+/).filter(Boolean), l = $$('#app .kartu, #app .baris'); let n = 0;
+  l.forEach(el=>{ const t = ((el.querySelector('.nama, .n')||el).textContent||'').toLowerCase(), ok = !q.length || q.every(w=>t.indexOf(w)>=0); el.hidden = !ok; if (ok) n++; });
+  $$('#app .orang').forEach(o=>{ const g=o.nextElementSibling; o.hidden = !!q.length && !!g && ![].some.call(g.children, c=>!c.hidden); });
+  const c = $('#cariN'); if (c) c.textContent = q.length ? (n ? n+' dari '+l.length+' cocok' : 'Tidak ada tanaman yang cocok') : '';
+  const i = $('#cariPanen'); if (fokus && i){ i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} }
+}
+document.addEventListener('input', e=>{ if (e.target.id==='cariPanen'){ cariP = e.target.value; saringPanen(); }
+  if (e.target.id==='fCariItem'){ const q = e.target.value.toLowerCase().trim().split(/\s+/).filter(Boolean), sl = $('#fItem'); if (!sl) return; let cocok = [];
+    [].forEach.call(sl.options, (o,i)=>{ if (!i) return; const ok = !q.length || q.every(w=>o.text.toLowerCase().indexOf(w)>=0); o.hidden = !ok; if (ok) cocok.push(o); });
+    if (cocok.length===1 && sl.value!==cocok[0].value){ sl.value = cocok[0].value; sl.dispatchEvent(new Event('change', {bubbles:true})); } } });
+function gambarMinta(){ const e = $('#kotakMinta'); if (e) e.innerHTML = isiMinta(); }
+document.addEventListener('click', async e=>{
+  const b = e.target.closest('[data-mk]'); if (!b || b.disabled) return;
+  const id = b.dataset.id, j = b.dataset.mk;
+  if (j==='tanya'){ mkTidak[id] = 1; return gambarMinta(); }
+  if (j==='batal'){ delete mkTidak[id]; return gambarMinta(); }
+  b.disabled = true;
+  try{ const h = await panggil('jawabMintaKebun', {sesi:sesi(), id, jawab:j, alasan:b.dataset.al||''}); delete mkTidak[id]; if (data) data.mintaKebun = h.minta; toast(j==='siap'?'Packing sudah tahu kamu menyiapkannya.':j==='kirim'?'Tercatat sudah dikirim.':'Packing sudah tahu.'); }
+  catch(x){ toast(pesan(x)); }
+  gambarMinta();
+});
 function gambarKirim(){ const e = $('#kotakKirim'); if (e){ e.innerHTML = isiKirim(); pasangKirim(); } }
 function pasangKirim(){
   if ($('#krBuka')) $('#krBuka').onclick = bukaKirim;
@@ -1304,7 +1403,7 @@ function renderTaksasi(){
   };
   const teksTombol = c => c? 'Simpan '+c+' taksasi' : 'Isi angka untuk menyimpan';
   $('#app').innerHTML = kepala() + seg(daftar.filter(g=>g.diorder && !g.selesai).length) +
-    '<div class="cari">'+IK.cari+'<input id="cari" type="search" placeholder="Cari GH atau tanaman" aria-label="Cari GH atau tanaman"></div>'+
+    '<div class="cari">'+IK.cari+'<input id="cari" type="search" placeholder="Cari tanaman atau GH" aria-label="Cari tanaman atau GH"></div>'+
     '<div class="progres"><b>'+selesai+' dari '+daftar.length+' GH selesai ditaksasi hari ini</b><div class="tipis"><i style="width:'+pct+'%"></i></div>'+
       '<div class="sub" style="margin-top:8px">Isi sekali di pagi hari, per tanaman di tiap greenhouse. Kalau ada kejadian di lahan setelahnya, pakai <b>± Koreksi</b>. Sisa = taksasi + koreksi − yang sudah dipanen.</div></div>'+
     '<div class="ingat"><b>Yang ditaksasi hanya hasil yang kualitasnya bagus dan siap dikirim.</b> Jangan hitung yang rusak, terlalu kecil, atau belum layak kirim. Angka ini dipakai untuk menjawab pesanan customer.</div>'+
@@ -1415,7 +1514,7 @@ function bukaLembar(t){
     '<div style="margin-top:16px;padding:0 4px"><div style="font-size:26px;font-weight:800;letter-spacing:-.02em">'+(luar?'Panen di luar daftar':esc(t.item))+'</div>'+
     '<div class="sub">'+(luar?'Untuk stok atau permintaan mendadak.':
       (jalan[kunci(t)]?'Dipanen '+menitDari(jalan[kunci(t)])+' menit · ':'')+'target '+fmt(t.kurang)+' '+esc(satuan))+'</div></div>'+
-    (luar? '<div class="blok"><label for="fItem">Item</label><select id="fItem"><option value="">Pilih item…</option>'+
+    (luar? '<div class="blok"><label for="fItem">Item</label><input id="fCariItem" type="search" autocomplete="off" placeholder="Cari tanaman" aria-label="Cari tanaman"><select id="fItem"><option value="">Pilih item…</option>'+
       data.produk.map(p=>'<option data-satuan="'+esc(p.satuan)+'">'+esc(p.item)+'</option>').join('')+'</select></div>' : '')+
     '<div class="blok"><label for="fHasil">Hasil panen</label><div class="besar"><input id="fHasil" type="number" inputmode="decimal" min="0" placeholder="0"><span id="fSat">'+esc(satuan)+'</span></div>'+
       '<div class="cepat"><button type="button" data-tambah="'+langkah[0]+'">+'+fmt(langkah[0])+'</button><button type="button" data-tambah="'+langkah[1]+'">+'+fmt(langkah[1])+'</button>'+
@@ -1547,6 +1646,7 @@ function renderRekap(){
   $('#app').innerHTML = kepala() + seg(0) +
     '<div class="seg2"><button data-lingkup="saya" class="'+(r.lingkup==='saya'?'aktif':'')+'">Saya</button>'+
     '<button data-lingkup="kebun" class="'+(r.lingkup==='kebun'?'aktif':'')+'">Semua di '+esc(r.kebun)+'</button></div>'+
+    (nItem>5?'<div class="cari">'+IK.cari+'<input id="cariPanen" type="search" autocomplete="off" placeholder="Cari tanaman" aria-label="Cari tanaman" value="'+esc(cariP)+'"></div><div class="cariN" id="cariN" aria-live="polite"></div>':'')+
     '<div class="progres"><b>'+(ada? nItem+' item dipanen hari ini'+(r.lingkup==='kebun'?' oleh '+r.orang.length+' orang':'') : 'Belum ada panen tercatat hari ini')+'</b></div>'+
     r.orang.map(o=>'<div class="orang"><span>'+esc(o.nama)+'</span><span>'+o.item.length+' item</span></div>'+
       '<div class="grup riwayat">'+o.item.map(x=>'<div class="baris"><div class="isi"><div class="n">'+esc(x.item)+'</div>'+
@@ -1555,7 +1655,7 @@ function renderRekap(){
     (ada? '<div class="kecil">Pesan WhatsApp</div><div class="wa"><div class="sub">Teks ini yang tersalin. Tebal dan miring otomatis rapi di WhatsApp.</div><pre id="teksWA">'+esc(teks)+'</pre></div>' : '')+
     (ada? '<div class="bawah"><div class="dua"><button class="utama" id="salinWA">Salin teks</button>'+
       '<a class="tint" id="kirimWA" href="https://wa.me/?text='+encodeURIComponent(teks)+'" target="_blank" rel="noopener">Buka WhatsApp</a></div></div>' : '');
-  pasangUmum();
+  pasangUmum(); saringPanen();
   $$('[data-lingkup]').forEach(b=>b.onclick=()=>{ if (b.dataset.lingkup===lingkupRekap) return; lingkupRekap=b.dataset.lingkup; muatRekap(); });
   if ($('#salinWA')) $('#salinWA').onclick = ()=> salin(teks);
 }
@@ -1761,7 +1861,7 @@ else if (window.NOVIO && sesi() && NOVIO.beda(pemilikPin())) layarMasuk(); else 
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='21f73e9556',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='f5b764cdd8',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
