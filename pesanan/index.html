@@ -69,19 +69,25 @@
   /* Banner bergambar di kepala halaman, sama dengan ruang latihan. Gambarnya diambil dari folder gambar Learning Center. */
   (function(){var g=document.createElement('style');g.textContent='body[data-bag] .kepala{position:relative;overflow:hidden;background:linear-gradient(90deg,#EEF3E8 0%,#EEF3E8 52%,rgba(238,243,232,.6) 64%,rgba(238,243,232,0) 78%),var(--fl) 100% 38%/auto 135% no-repeat,#EEF3E8;border-radius:22px;padding:20px 26px!important;min-height:120px;align-items:center;margin-bottom:20px;border:1px solid #E1E9DC}body[data-bag] .kepala h1{color:#1D2A2C;text-shadow:none}body[data-bag] .kepala .tgl{color:#4E5F57;font-weight:600}body[data-bag] .kepala .pil{background:#fff;box-shadow:0 1px 4px rgba(30,50,40,.18)}@media(max-width:899px){body[data-bag] .kepala{background:linear-gradient(90deg,#EEF3E8 0%,#EEF3E8 58%,rgba(238,243,232,.5) 72%,rgba(238,243,232,0) 88%),var(--fh) 100% 30%/auto 150% no-repeat,#EEF3E8;border-radius:16px;padding:14px 16px!important;min-height:88px}}@media(min-width:900px){.badan{grid-template-columns:272px minmax(0,1fr)!important}nav.bawah button,nav.bawah button.lpG,nav.bawah .lpS{white-space:nowrap}nav.bawah button>span,nav.bawah button.lpG>span{overflow:hidden;text-overflow:ellipsis}}#nvLC{position:fixed;top:0;right:0;bottom:0;height:100vh;height:100dvh;border:0;background:#FAFAF3;z-index:4;display:none;width:calc(100% - 272px)}.lcKosong{min-height:60vh}';document.head.appendChild(g)})();
   function banner(bag){if(!/^(cs|packing|kebun|lc|gudang|kirim)$/.test(bag||''))bag='kebun';var B=document.body;if(!B||B.dataset.bag===bag)return;B.dataset.bag=bag;B.style.setProperty('--fl','url(../lc/gambar/lt-'+bag+'.webp)');B.style.setProperty('--fh','url(../lc/gambar/hp-'+bag+'.webp)')}
+  /* Panen di dalam panel aplikasi Pesanan: menu kirinya milik Pesanan. Superadmin yang membuka Panen langsung di laptop diarahkan ke panel itu. */
+  var TANAM=window.self!==window.top;
+  if(INI==='panen'&&!TANAM&&innerWidth>=900){var soP=baca('pesanan_token');if(soP&&soP.token&&soP.peran==='SPV'){location.replace('../pesanan/#buka='+encodeURIComponent('p:'+(/^(taksasi|rekapPanen|spv)$/.test(awal)?awal:'panen')));return}}
   if(INI==='panen'){if(document.body)banner('kebun');else addEventListener('DOMContentLoaded',function(){banner('kebun')})}
   /* Learning Center di panel kanan: menu kiri Novio tetap, halaman LC dimuat sekali lalu berganti bagian di tempat. */
   var lcKini='';
   function panelLC(j){var f=document.getElementById('nvLC');if(!j){if(f)f.style.display='none';return}
     /* Ruang kerja dan Arsip memakai panel yang sama; tidak perlu sesi Learning Center untuk membukanya */
-    var rk=/^(ruang|arsip)(?:#([a-z]+))?$/.exec(j);
+    var rk=/^(ruang|arsip)(?:#([a-z]+))?$/.exec(j),pn=/^(panen|taksasi|rekapPanen|spv)$/.test(j);
+    /* Panen juga di panel untuk superadmin di laptop, supaya menu kiri tidak berganti (30 Des 2026) */
+    if(pn){var up='../panen/#buka='+j;if(!f){f=document.createElement('iframe');f.id='nvLC';document.body.appendChild(f);f.src=up}else if(j!==lcKini){var ps=0;try{var w0=f.contentWindow;if(w0.location.pathname.indexOf('/panen/')>=0&&w0.NOVIO&&w0.NOVIO.app){w0.NOVIO.app.buka(j);ps=1}}catch(e){}if(!ps)f.src=up}lcKini=j;f.title='Panen';ukurPanel(f);return}
     if(!rk&&!baca('lc_novio_saya')){var so=baca('pesanan_token');if(so&&so.peran==='SPV'&&/^https:/.test('https://script.google.com/macros/s/AKfycbwiZR8itTtduAWPPoQLYWZd-1r_eohR0qkhbgDX9UOsjlNrtNIfQANP9bPQkzvxXCiA/exec')){if(panelLC.tunggu)return;panelLC.tunggu=1;superLC(so).then(function(){panelLC.tunggu=0;panelLC(j)},function(){panelLC.tunggu=0;location.href='../#ulang=1&app=lc'})}return}
     var tp=j.split('/'),url=rk?'../'+rk[1]+'/'+(rk[1]==='ruang'?'#tab='+(rk[2]||'hari'):''):'../lc/'+tp[0]+'/?p='+(panelLC.n=(panelLC.n||0)+1)+'#buka='+tp[1];
     if(!f){f=document.createElement('iframe');f.id='nvLC';document.body.appendChild(f);f.src=url;lcKini=j}
     else if(j!==lcKini){lcKini=j;var pas=0;try{var w=f.contentWindow,jl=w.location.pathname;
         /* berpindah tanpa memuat ulang hanya kalau halamannya sama dan memang bisa berganti di tempat. Alamat relatif dihitung dari halaman ini, bukan dari isi panel, jadi selain itu alamat panelnya diganti dari sini. */
         if(rk&&rk[1]==='ruang'&&/\/ruang\/$/.test(jl)){w.location.hash='tab='+(rk[2]||'hari');pas=1}else if(!rk&&tp[0]==='beranda'&&w.NOVIO&&jl.indexOf('/lc/beranda/')>=0){w.NOVIO.ke('beranda/'+tp[1]);pas=1}}catch(e){}if(!pas)f.src=url}
-    f.title=rk?{ruang:'Ruang kerja',arsip:'Arsip'}[rk[1]]:'Learning Center';var nv=document.querySelector('nav.bawah');if(nv){var r=nv.getBoundingClientRect(),hp=innerWidth<900;f.style.width=hp?'100%':'calc(100% - '+Math.round(r.right)+'px)';f.style.height=hp?Math.round(r.top)+'px':'';f.style.bottom=hp?'auto':''}f.style.display='block'}
+    f.title=rk?{ruang:'Ruang kerja',arsip:'Arsip'}[rk[1]]:'Learning Center';ukurPanel(f)}
+  function ukurPanel(f){var nv=document.querySelector('nav.bawah');if(nv){var r=nv.getBoundingClientRect(),hp=innerWidth<900;f.style.width=hp?'100%':'calc(100% - '+Math.round(r.right)+'px)';f.style.height=hp?Math.round(r.top)+'px':'';f.style.bottom=hp?'auto':''}f.style.display='block'}
   function kabarBelum(n){var d=document.getElementById('nvBelum');if(!d){d=document.createElement('div');d.id='nvBelum';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#1D2A2C;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;max-width:90vw;box-shadow:0 4px 16px rgba(0,0,0,.2)';document.body.appendChild(d)}d.textContent=n+' belum dibuka di aplikasi lapangan.';clearTimeout(d.t);d.t=setTimeout(function(){d.remove()},3500)}
   function lcBeranda(){var so=baca('pesanan_token'),U='https://script.google.com/macros/s/AKfycbwiZR8itTtduAWPPoQLYWZd-1r_eohR0qkhbgDX9UOsjlNrtNIfQANP9bPQkzvxXCiA/exec';if(!/^https:/.test(U))return Promise.reject(new Error('alamat Learning Center belum ada'));
     var awal=baca('lc_novio_saya')?Promise.resolve():so&&so.peran==='SPV'?superLC(so):Promise.reject(new Error('masuk dulu sebagai superadmin'));
@@ -181,7 +187,7 @@
   function segar(){
     if(!N.app)return;var d=N.app.data(),saya=N.app.nama(),masuk=!!baca('panen_sesi')&&!!d&&!!d.nama;
     if(masuk){N.catat(saya,menuPanen(d));if(awal&&d.tugas){var a=N.awal();if(a!=='panen')N.app.buka(a)}}
-    var b=masuk?N.menu(saya,d.spv):tamu&&lainMasuk()?(baca('novio_menu_pesanan')||{}).menu||[]:[],a=masuk?menuPanen(d):[['panen','Panen','Kebun – Panen']],t=N.app.tab(),akt=t==='taksasi'?'taksasi':t==='rekap'?'rekapPanen':t==='spv'?'spv':'panen',k=JSON.stringify([a,b,akt,innerWidth>=900]);
+    var b=TANAM?[]:masuk?N.menu(saya,d.spv):tamu&&lainMasuk()?(baca('novio_menu_pesanan')||{}).menu||[]:[],a=masuk?menuPanen(d):[['panen','Panen','Kebun – Panen']],t=N.app.tab(),akt=t==='taksasi'?'taksasi':t==='rekap'?'rekapPanen':t==='spv'?'spv':'panen',k=JSON.stringify([a,b,akt,innerWidth>=900]);
     document.body.classList.toggle('nv',b.length>0);if(k===terakhir)return;terakhir=k;if(!b.length)return;
     if(!nav){nav=document.createElement('nav');nav.id='nvNav';nav.setAttribute('aria-label','Menu');document.body.appendChild(nav);nav.onclick=function(e){var x=e.target.closest('button');if(!x)return;if(x.dataset.l)lembar(nav.a,nav.b);else tekan(x.dataset.i,x.dataset.s)}}
     nav.a=a;nav.b=b;var ut=['pack','hari','label','pesan',''].filter(function(i){return b.some(function(x){return x[0]===i})}).slice(0,3);
@@ -433,8 +439,8 @@ function pasangMaster(m){D.cust=m.customer.map(function(c){return{nama:c[0],kota
   var g=null;Object.defineProperty(D,'grup',{configurable:true,get:function(){return g||(g=siapkanPembaca(D.prod))}})}
 function ambilMaster(h){if(h.master){MT={v:h.versi,d:JSON.parse(h.master),k:orang.nama};simpan('pesanan_master',JSON.stringify({v:h.versi,t:h.master,k:orang.nama}))}return MT.d}
 function terapkan(h){var lama=D;D={b:{},waktu:h.waktu,hariIni:h.hariIni,spek:h.spek,kom:h.komplain.map(okom),sumberPO:h.sumberPO,ingat:h.ingat||[],tx:h.aturanExp||{cust:[],wajib:'',satuan:0},dingin:odingin(h.dingin||[]),galat:h.galat,versiKom:'',sedia:lama&&lama.sedia};pakLC(h.olahan);D.kabarLC=h.kabarLC||[];gabung(h.baris);pasangMaster(ambilMaster(h));if(!S.tab){S.tab=window.NOVIO&&NOVIO.awal()||(csk()?'hari':'pack');if(kePanel(S.tab)){S.lcJalur=S.tab;S.tab='lcv'}}}
-/* halaman yang tampil di panel kanan aplikasi ini: Learning Center (laptop), Ruang kerja dan Arsip (laptop dan HP). Hanya superadmin. */
-function kePanel(v){return orang&&orang.peran==='SPV'&&window.NOVIO&&NOVIO.panelLC&&(/^p:(ruang(#[a-z]+)?|arsip)$/.test(v)||lebar()&&/^p:lc\/(beranda|pengajuan)\/[a-z]+$/.test(v))}
+/* halaman yang tampil di panel kanan aplikasi ini: Learning Center dan Panen (laptop), Ruang kerja dan Arsip (laptop dan HP). Hanya superadmin. */
+function kePanel(v){return orang&&orang.peran==='SPV'&&window.NOVIO&&NOVIO.panelLC&&(/^p:(ruang(#[a-z]+)?|arsip)$/.test(v)||lebar()&&/^p:(panen|taksasi|rekapPanen|spv)$/.test(v)||lebar()&&/^p:lc\/(beranda|pengajuan)\/[a-z]+$/.test(v))}
 /* Buka cepat: tampilkan data terakhir di perangkat ini dulu, lalu ganti dengan yang terbaru. */
 function bukaCepat(){try{var m=JSON.parse(ambil('pesanan_master')),h=JSON.parse(ambil('pesanan_salinan')),n=new Date(),t=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);if(m&&m.k===orang.nama)MT={v:m.v,d:JSON.parse(m.t),k:m.k};if(!MT.d||!h||h.k!==orang.nama||h.h.hariIni!==t)return;terapkan(h.h);S.basi=1;gambar()}catch(e){D=null;MT={v:'',d:null,k:''}}}
 function muat(){if(MT.k!==orang.nama)MT={v:'',d:null,k:''};return api('muat',{versi:MT.v}).then(function(h){orang.nama=h.orang.nama;orang.peran=h.orang.peran;if(h.token){orang.token=h.token;simpan('pesanan_token',JSON.stringify(orang));delete h.token}terapkan(h);S.basi=0;delete h.master;simpan('pesanan_salinan',JSON.stringify({k:orang.nama,h:h}));if(D&&!(L||S.tab==='baru'||ketik()))gambar();else{var e=$('.basi');e&&e.remove()}setTimeout(segarkan,300);if(csk())setTimeout(muatSedia,900)})}
@@ -1178,7 +1184,7 @@ mulai();setInterval(segarkan,60000);
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='d79deb67c5',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='b31c060900',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
