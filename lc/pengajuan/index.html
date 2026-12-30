@@ -47,7 +47,7 @@
     ['pesanan/pack','pesanan/pack','Packing','','packing','Packing'],['pesanan/terima','pesanan/terima','Terima barang','Terima','terima','Packing'],['pesanan/dingin','pesanan/dingin','Cold room','','dingin','Packing'],['pesanan/label','pesanan/label','Label','','label','Packing'],['pesanan/ring','pesanan/ring','Ringkasan','','grafik','Packing'],
     ['panen/panen','panen/panen','Panen','','panen','Kebun'],['panen/taksasi','panen/taksasi','Taksasi','','taksasi','Kebun'],['panen/rekapPanen','panen/rekapPanen','Rekap panen','Rekap','laporan','Kebun'],['panen/spv','panen/spv','Dashboard kebun','Dashboard','dash','Kebun'],
     ['pengajuan/kirim','beranda/ambil','Ambil barang','Ambil','ambil','Pengiriman'],['pengajuan/kirim','beranda/kirim','Antar','','terima','Pengiriman'],['pengajuan/kirim','beranda/bensin','Bensin','','bensin','Pengiriman'],['pengajuan/bagi','beranda/bagi','Bagi tugas driver','Bagi tugas','orang','Pengiriman'],
-    ['pengajuan/beli','pengajuan/beli','Proses beli','','beli','Pembelian dan gudang'],['pengajuan/gudang','pengajuan/gudang','Gudang','','rumah','Pembelian dan gudang'],['pengajuan/project','pengajuan/project','Project','','project','Pembelian dan gudang'],['pengajuan/rekap','pengajuan/rekap','Laporan pengeluaran','Laporan','grafik','Pembelian dan gudang'],
+    ['pengajuan/beli','pengajuan/beli','Proses beli','','beli','Pembelian dan gudang'],['pengajuan/minta','beranda/minta','Minta barang','Minta','minta','Pembelian dan gudang'],['pengajuan/gudang','pengajuan/gudang','Gudang Panyairan','Gudang','rumah','Pembelian dan gudang'],['pengajuan/project','pengajuan/project','Project','','project','Pembelian dan gudang'],['pengajuan/rekap','pengajuan/rekap','Laporan pengeluaran','Laporan','grafik','Pembelian dan gudang'],
     /* Novio Berkah Botanicals: lima kategori */
     ['pengajuan/olahan','pengajuan/olahan','Pesanan LC','','siap','Processed product'],['pengajuan/lc','pengajuan/lc','Stok LC','','stok','Processed product'],['pengajuan/produk','beranda/produkbaru','Daftar produk baru','Produk baru','baru','Processed product'],
     ['pengajuan/bom','beranda/produksi','Produksi','','botol','Bombucha'],['pengajuan/outlet','beranda/outlet','Outlet','','outlet','Bombucha'],['pengajuan/tagihan','beranda/tagihan','Tagihan','','uang','Bombucha'],['pengajuan/canvas','pengajuan/canvas','Canvasser','','tas','Bombucha'],
@@ -67,7 +67,7 @@
     if(!s||s.a!==id){s={a:id,g:akt?akt.g:s?s.g:''};try{sessionStorage.setItem(K,JSON.stringify(s))}catch(e){}}
     l.forEach(function(m){var t=k[k.length-1];if(t&&t.g===m.g)t.m.push(m);else k.push({g:m.g,m:[m]})});
     var adaL=k.some(function(b){return b.g&&BOT.indexOf(b.g)<0&&b.g!=='Pengaturan'}),jd='';
-    k.forEach(function(b){var pt=!b.g||b.g==='Pengaturan'?'':BOT.indexOf(b.g)>=0?'Novio Berkah Botanicals':'Novio Berkah Bersaudara';if(adaL&&pt&&pt!==jd){jd=pt;h+='<p class="lpP">'+pt+'</p>'}var isi=b.m.map(function(m){return m.h}).join('');if(!b.g||b.m.length<2){h+=isi;return}
+    k.forEach(function(b){var pt=!b.g||b.g==='Pengaturan'?'':BOT.indexOf(b.g)>=0?'Learning Center':'Novio Fresh';if(adaL&&pt&&pt!==jd){jd=pt;h+='<p class="lpP">'+pt+'</p>'}var isi=b.m.map(function(m){return m.h}).join('');if(!b.g||b.m.length<2){h+=isi;return}
       var bk=s.g===b.g,n=b.m.reduce(function(j,m){return j+(Number(m.n)||0)},0),e=b.g.replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'});
       h+='<button type="button" class="lpG'+(b.m.some(function(m){return m.on})?' ak':'')+'" data-lipat="'+e+'" data-tempat="'+tempat+'" aria-expanded="'+bk+'"><svg class="ikg" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(IK[IKG[b.g]]||IK.siap)+'"/></svg><span>'+aman(NMB[b.g]||NMG[b.g]||b.g)+'</span>'+(n?'<em>'+n+'</em>':'')+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="lpI'+(bk?' bk':'')+'">'+isi+'</div>'});
     return h}
@@ -755,7 +755,7 @@ if(!window.DEMO){if(window.NOVIO){var aw=NOVIO.awal();if(aw)S.tab=aw;if(aw==='aj
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='40807dee91',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='37fd13b361',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
