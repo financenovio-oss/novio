@@ -37,10 +37,11 @@
   var P=new URLSearchParams(location.hash.slice(1)),awal=P.get('buka')||'',minta=P.get('nama')||'',tamu=minta;
   if(location.hash)history.replaceState(null,'',location.pathname);
   /* Hak akses dibaca ulang dari server tiap 6 jam, jadi menu ikut berubah kalau kolom aksesnya diubah. Server tetap yang memutuskan. */
+  /* akses ke aplikasi satunya dicek tiap 30 menit; kalau sudah dicabut, menunya langsung hilang dari HP tanpa harus keluar */
   var tanya=0;
-  function cekAkses(nama){var h=baca('novio_akses2');if(tanya||!nama||(h&&h.nama===nama&&Date.now()-h.t<216e5))return;var o=baca('pesanan_token');if(o&&o.peran==='SPV')return;tanya=1;
+  function cekAkses(nama){var h=baca('novio_akses2');if(tanya||!nama||(h&&h.nama===nama&&Date.now()-h.t<18e5))return;var o=baca('pesanan_token');if(o&&o.peran==='SPV')return;tanya=1;
     fetch('https://script.google.com/macros/s/AKfycby_bXfl4SH5Gk114s5mDhtiL_jIjNon4b_IG8ozKyl172K7hrDyz1BWrXaTgmxnTPpR/exec',{method:'POST',credentials:'omit',cache:'no-store',body:JSON.stringify(LAIN==='panen'?{fn:'getDaftarMasuk',arg:[{nama:nama}]}:{fn:'api',arg:['daftarNama','',{nama:nama}]})}).then(function(r){return r.json()}).then(function(d){if(!d.ok)return;var l=d.hasil;if(LAIN==='pesanan'){l=JSON.parse(l);if(!l.ok)return;l=l.data}
-      var v={nama:nama,t:Date.now()};v[INI]=true;v[LAIN]=l.some(function(x){return x.nama===nama});tulis('novio_akses2',v)}).catch(function(){})}
+      var v={nama:nama,t:Date.now()};v[INI]=true;v[LAIN]=l.some(function(x){return x.nama===nama});tulis('novio_akses2',v);if(!v[LAIN]){tulis(LAIN==='panen'?'panen_sesi':'pesanan_token',null);tulis('novio_menu_'+LAIN,null)}}).catch(function(){})}
   /* ---- menu per bagian yang bisa dibuka-tutup (sama di aplikasi asli dan latihan) ----
      l = [{ g: bagian, h: tombol menunya (html), on: sedang dibuka, n: angka pengingat }]. Menu tanpa bagian, atau bagian yang isinya satu, tampil biasa.
      Hanya satu bagian terbuka: bagian menu yang sedang dipakai, atau yang terakhir ditekan. Angka pengingat dijumlahkan di judulnya. */
@@ -1754,7 +1755,7 @@ else if (window.NOVIO && sesi() && NOVIO.beda(pemilikPin())) layarMasuk(); else 
 <script>
 /* Pasang ke layar utama, dan pemberitahuan kalau ada versi baru. */
 (function(){
-  var V='fed7d22bb3',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
+  var V='bda0eb4a9f',N='Novio',mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ajak=null,tadi=0;
   function ingat(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function pita(teks,tombol,aksi,tutup){var l=document.getElementById('pitaWeb');if(l)l.remove();l=document.createElement('div');l.id='pitaWeb';
     l.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99;max-width:520px;margin:0 auto;background:#1C1C1E;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 -apple-system,Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
